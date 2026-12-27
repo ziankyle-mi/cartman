@@ -8,13 +8,13 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
-import kotlin.math.roundToInt
 
 /**
  * Analyzes only the center shelf-tag reticle region:
  * 1. Measures mean Y-plane luma inside reticle (< 55 => low-light amber hint).
- * 2. Rotates & crops ImageProxy to the reticle bounds.
+ * 2. Rotates & crops ImageProxy using exact PreviewView FILL_CENTER mapping.
  * 3. Runs on-device ML Kit Text Recognition v2 -> PriceParser -> FrameStabilizer.
  * 4. Keeps the latest cropped 160x80 bitmap so Add can save a thumbnail without ImageCapture.
  */
@@ -27,6 +27,15 @@ class ReticleAnalyzer(
     private val paused = AtomicBoolean(false)
     private val busy = AtomicBoolean(false)
     private val latestThumbRef = AtomicReference<Bitmap?>(null)
+    private val viewportWidthPx = AtomicInteger(0)
+    private val viewportHeightPx = AtomicInteger(0)
+
+    fun updateViewportSize(widthPx: Int, heightPx: Int) {
+        if (widthPx > 0 && heightPx > 0) {
+            viewportWidthPx.set(widthPx)
+            viewportHeightPx.set(heightPx)
+        }
+    }
 
     fun setPaused(isPaused: Boolean) {
         val changed = paused.getAndSet(isPaused) != isPaused
@@ -149,24 +158,20 @@ class ReticleAnalyzer(
             raw
         }
 
-        // Matches the centered horizontal 2.6:1 shelf-tag reticle in ScannerScreen.
-        val cropW = (upright.width * RETICLE_WIDTH_FRACTION).roundToInt().coerceIn(64, upright.width)
-        val cropH = (upright.height * RETICLE_HEIGHT_FRACTION).roundToInt().coerceIn(48, upright.height)
-        val left = ((upright.width - cropW) / 2).coerceIn(0, upright.width - cropW)
-        val top = ((upright.height * RETICLE_CENTER_Y_FRACTION) - cropH / 2f)
-            .roundToInt()
-            .coerceIn(0, upright.height - cropH)
+        val box = ReticleCropMath.computeFillCenterCrop(
+            bitmapWidth = upright.width,
+            bitmapHeight = upright.height,
+            viewportWidth = viewportWidthPx.get(),
+            viewportHeight = viewportHeightPx.get(),
+        )
 
-        return Bitmap.createBitmap(upright, left, top, cropW, cropH).also {
+        return Bitmap.createBitmap(upright, box.left, box.top, box.width, box.height).also {
             if (it !== upright) upright.recycle()
         }
     }
 
     companion object {
         private const val LOW_LIGHT_LUMA_THRESHOLD = 55f
-        private const val RETICLE_WIDTH_FRACTION = 0.74f
-        private const val RETICLE_HEIGHT_FRACTION = 0.22f
-        private const val RETICLE_CENTER_Y_FRACTION = 0.44f
         private const val THUMB_WIDTH = 160
         private const val THUMB_HEIGHT = 80
     }

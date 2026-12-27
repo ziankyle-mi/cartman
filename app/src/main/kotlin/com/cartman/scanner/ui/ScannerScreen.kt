@@ -97,6 +97,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.cartman.scanner.data.MoneyFormatter
 import com.cartman.scanner.ocr.ReticleAnalyzer
+import com.cartman.scanner.ocr.ReticleCropMath
 import com.cartman.scanner.ui.theme.CartmanColors
 import com.cartman.scanner.ui.theme.JetBrainsMono
 import java.util.concurrent.Executors
@@ -260,6 +261,9 @@ private fun CameraPreviewHost(
             val previewView = PreviewView(ctx).apply {
                 scaleType = PreviewView.ScaleType.FILL_CENTER
                 implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                    analyzer.updateViewportSize(v.width, v.height)
+                }
             }
 
             previewView.setOnTouchListener { v, event ->
@@ -327,10 +331,11 @@ private fun ReticleScrimOverlay(
                 .fillMaxSize()
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen),
         ) {
-            val rectW = size.width * 0.72f
-            val rectH = (rectW / 2.55f).coerceAtMost(size.height * 0.16f)
+            val rectW = size.width * ReticleCropMath.RETICLE_WIDTH_FRACTION
+            val rectH = (rectW / ReticleCropMath.RETICLE_ASPECT_RATIO)
+                .coerceAtMost(size.height * ReticleCropMath.RETICLE_MAX_HEIGHT_FRACTION)
             val left = (size.width - rectW) / 2f
-            val top = (size.height * 0.37f) - rectH / 2f
+            val top = (size.height * ReticleCropMath.RETICLE_CENTER_Y_FRACTION) - rectH / 2f
             val reticleRect = Rect(Offset(left, top), Size(rectW, rectH))
 
             // 65% dark scrim outside reticle (WCAG contrast for overlays)
