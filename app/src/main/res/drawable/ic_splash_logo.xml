@@ -3,45 +3,24 @@
     android:height="288dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
-    <!-- Fits strictly within the 192dp Android 12+ splash safe circle -->
+    <!-- Receipt Ticket & Scan Bar centered strictly inside Android 12+ 192dp splash safe circle -->
     <path
-        android:fillColor="#181B21"
-        android:pathData="M144,58 A86,86 0 1,1 143.9,58 Z" />
-    <!-- Optical green corner ticks -->
-    <path
-        android:pathData="M96,120 V110 C96,104.5 100.5,100 106,100 H116"
-        android:strokeWidth="5"
-        android:strokeColor="#24C068"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M172,100 H182 C187.5,100 192,104.5 192,110 V120"
-        android:strokeWidth="5"
-        android:strokeColor="#24C068"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M96,168 V178 C96,183.5 100.5,188 106,188 H116"
-        android:strokeWidth="5"
-        android:strokeColor="#24C068"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M172,188 H182 C187.5,188 192,183.5 192,178 V168"
-        android:strokeWidth="5"
-        android:strokeColor="#24C068"
-        android:strokeLineCap="round" />
-    <!-- Signature supermarket gold punched price tag -->
+        android:fillColor="#F9F7F0"
+        android:pathData="M102,76 H186 V210 L172,195 L158,210 L144,195 L130,210 L116,195 L102,210 Z" />
+    <!-- Supermarket-gold top header band -->
     <path
         android:fillColor="#F5C518"
-        android:pathData="M114,122 H174 C180.6,122 186,127.4 186,134 V154 C186,160.6 180.6,166 174,166 H114 C107.4,166 102,160.6 102,154 V134 C102,127.4 107.4,122 114,122 Z" />
-    <!-- Tag punch hole -->
+        android:pathData="M102,76 H186 V101 H102 Z" />
+    <!-- Emerald-green horizontal scan-lock bar -->
     <path
-        android:fillColor="#0E1013"
-        android:pathData="M118,139 A5,5 0 1,1 117.9,139 Z" />
-    <!-- Minimalist price bars -->
+        android:fillColor="#24C068"
+        android:pathData="M91,138 H197 C198.7,138 200,139.3 200,141 V146 C200,147.7 198.7,149 197,149 H91 C89.3,149 88,147.7 88,146 V141 C88,139.3 89.3,138 91,138 Z" />
+    <!-- Left emerald precision dot -->
     <path
-        android:fillColor="#0E1013"
-        android:pathData="M132,138 H172 C173.7,138 175,139.3 175,141 V141 C175,142.7 173.7,144 172,144 H132 C130.3,144 129,142.7 129,141 V141 C129,139.3 130.3,138 132,138 Z" />
+        android:fillColor="#24C068"
+        android:pathData="M75,138 A5.5,5.5 0 1,1 74.99,138 Z" />
+    <!-- Right emerald precision dot -->
     <path
-        android:fillColor="#0E1013"
-        android:fillAlpha="0.55"
-        android:pathData="M132,149 H158 C159.4,149 160.5,150.1 160.5,151.5 V151.5 C160.5,152.9 159.4,154 158,154 H132 C130.6,154 129.5,152.9 129.5,151.5 V151.5 C129.5,150.1 130.6,149 132,149 Z" />
+        android:fillColor="#24C068"
+        android:pathData="M213,138 A5.5,5.5 0 1,1 212.99,138 Z" />
 </vector>
