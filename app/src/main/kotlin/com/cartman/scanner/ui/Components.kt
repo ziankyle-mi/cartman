@@ -1,11 +1,16 @@
 package com.cartman.scanner.ui
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,13 +34,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -54,6 +66,71 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/** Subtle tactile spring scale (0.97f) on press for primary controls. */
+fun Modifier.tactilePressScale(interactionSource: MutableInteractionSource): Modifier = composed {
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.965f else 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 700f),
+        label = "PressScale",
+    )
+    this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/** Exact Logo 03 (Receipt Ticket & Scan Bar) brand mark drawn natively in Compose Canvas. */
+@Composable
+fun CartmanLogoMark(
+    size: Dp = 28.dp,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.25f))
+            .background(CartmanColors.BgSurface),
+    ) {
+        val sx = this.size.width / 108f
+        val sy = this.size.height / 108f
+        val ticket = Path().apply {
+            moveTo(37f * sx, 26f * sy)
+            lineTo(71f * sx, 26f * sy)
+            lineTo(71f * sx, 80f * sy)
+            lineTo(65.33f * sx, 74f * sy)
+            lineTo(59.67f * sx, 80f * sy)
+            lineTo(54f * sx, 74f * sy)
+            lineTo(48.33f * sx, 80f * sy)
+            lineTo(42.67f * sx, 74f * sy)
+            lineTo(37f * sx, 80f * sy)
+            close()
+        }
+        drawPath(ticket, color = CartmanColors.CardIvory)
+        drawRect(
+            color = CartmanColors.AccentTagYellow,
+            topLeft = Offset(37f * sx, 26f * sy),
+            size = Size(34f * sx, 10f * sy),
+        )
+        drawRoundRect(
+            color = CartmanColors.SemanticLockGreen,
+            topLeft = Offset(31.5f * sx, 51f * sy),
+            size = Size(45f * sx, 4.5f * sy),
+            cornerRadius = CornerRadius(2.2f * sx, 2.2f * sy),
+        )
+        drawCircle(
+            color = CartmanColors.SemanticLockGreen,
+            radius = 2.25f * sx,
+            center = Offset(26.5f * sx, 53.25f * sy),
+        )
+        drawCircle(
+            color = CartmanColors.SemanticLockGreen,
+            radius = 2.25f * sx,
+            center = Offset(81.5f * sx, 53.25f * sy),
+        )
+    }
+}
 
 @Composable
 fun PunchedPriceTagPill(
@@ -294,12 +371,21 @@ fun CartItemCard(
                 }
             }
 
-            Text(
-                text = subFormatted,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = CartmanColors.TextOnIvory,
-                maxLines = 1,
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = subFormatted,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = CartmanColors.TextOnIvory,
+                    maxLines = 1,
+                )
+                if (item.quantity > 1 && !readOnly) {
+                    Text(
+                        text = "×${item.quantity}",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                        color = CartmanColors.TextOnIvoryMuted,
+                    )
+                }
+            }
         }
     }
 }

@@ -195,12 +195,15 @@ fun TripHistoryScreen(
         Spacer(Modifier.height(10.dp))
 
         if (trips.isEmpty()) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentAlignment = Alignment.Center,
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                CartmanLogoMark(size = 44.dp)
+                Spacer(Modifier.height(14.dp))
                 Text(
                     text = "Finished trips appear here.\nAll receipts stay 100% offline on this phone.",
                     style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
@@ -320,7 +323,7 @@ private fun TripHistoryRow(
 
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
                     text = trip.title,
@@ -336,6 +339,26 @@ private fun TripHistoryRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val cap = trip.budgetCents
+                if (cap != null && cap > 0L) {
+                    val ratio = (trip.totalCents.toFloat() / cap.toFloat()).coerceIn(0f, 1f)
+                    val barColor = if (isOverBudget) CartmanColors.SemanticAmberWarn else CartmanColors.SemanticLockGreen
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(width = 104.dp, height = 3.dp)
+                            .clip(CircleShape)
+                            .background(CartmanColors.BgSurfaceAlt),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(ratio)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(barColor),
+                        )
+                    }
+                }
             }
 
             Row(

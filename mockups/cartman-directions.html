@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartman — Three Visual Directions (Ziankyle × Antialgorithm)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23161614'/%3E%3Cpath d='M8 10h16M8 16h10M8 22h16' stroke='%23f7f6f2' stroke-width='2.5' stroke-linecap='square'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @layer reset, tokens, page, phone, dir-esl, dir-monolith, dir-proportion, states;
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; font-kerning: normal; text-rendering: optimizeLegibility; }
+      button, input { font: inherit; color: inherit; }
+      button { background: none; border: 0; padding: 0; cursor: pointer; user-select: none; }
+      svg { display: block; flex-shrink: 0; }
+    }
+
+    @layer tokens {
+      :root {
+        /* Showcase Archival Ground (Ziankyle) */
+        --pg-paper: #f7f6f2;
+        --pg-paper-tint: #efede6;
+        --pg-ink: #161614;
+        --pg-ink-muted: #5d5a51;
+        --pg-rule: #dcdad2;
+        --pg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+        /* Direction 1: ESL — Bistable E-Ink Shelf Label */
+        --esl-paper: #eaeae4;
+        --esl-paper-deep: #deded6;
+        --esl-ink: #111110;
+        --esl-muted: #58564f;
+        --esl-rule: #c5c4bc;
+        --esl-red: #c62828;
+
+        /* Direction 2: MONOLITH — Cold Vertical Spine */
+        --mon-void: #0b0c0e;
+        --mon-surface: #12151a;
+        --mon-ink: #ecf0f4;
+        --mon-muted: #8e9ba8;
+        --mon-rule: #232831;
+        --mon-ice: #58c4f6;
+        --mon-ice-dim: rgba(88, 196, 246, 0.16);
+
+        /* Direction 3: PROPORTION — Archival Mosaic Field */
+        --pro-paper: #f6f4ee;
+        --pro-stone: #ebe7dc;
+        --pro-ink: #151513;
+        --pro-muted: #5e5a50;
+        --pro-rule: #d6d1c5;
+        --pro-cobalt: #1c3faa;
+        --pro-cobalt-2: #3b5ec7;
+        --pro-cobalt-3: #6c89dd;
+        --pro-cobalt-4: #a7b9ea;
+        --pro-rust: #a82a16;
+
+        --font-sans: 'Archivo', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+        --font-wide: 'Syne', 'Archivo', system-ui, sans-serif;
+        --font-serif: 'Newsreader', Georgia, serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      }
+    }
+
+    @layer page {
+      body {
+        background: var(--pg-paper);
+        color: var(--pg-ink);
+        font-family: var(--font-sans);
+        line-height: 1.45;
+        min-height: 100dvh;
+      }
+
+      ::selection {
+        background: var(--pg-ink);
+        color: var(--pg-paper);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--pg-ink);
+        outline-offset: 2px;
+      }
+
+      .studio {
+        max-width: 1400px;
+        margin-inline: auto;
+        padding: 28px clamp(18px, 3vw, 40px) 64px;
+      }
+
+      .masthead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px 32px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--pg-rule);
+      }
+
+      .masthead-title {
+        margin: 0;
+        font-size: clamp(22px, 2.2vw, 30px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+
+      .masthead-sub {
+        margin: 6px 0 0;
+        font-size: 14px;
+        color: var(--pg-ink-muted);
+        max-width: 58ch;
+      }
+
+      .control-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 24px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .ctrl-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ctrl-label {
+        color: var(--pg-ink-muted);
+      }
+
+      .ctrl-btn {
+        padding: 4px 2px;
+        color: var(--pg-ink-muted);
+        border-bottom: 1px solid transparent;
+        transition: color 140ms var(--pg-ease), border-color 140ms var(--pg-ease);
+      }
+
+      .ctrl-btn:hover {
+        color: var(--pg-ink);
+      }
+
+      .ctrl-btn[aria-pressed="true"] {
+        color: var(--pg-ink);
+        font-weight: 600;
+        border-bottom-color: var(--pg-ink);
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 36px 28px;
+        margin-top: 32px;
+        align-items: start;
+      }
+
+      @media (max-width: 1180px) {
+        .gallery {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 780px) {
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .specimen {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+
+      .specimen-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--pg-rule);
+      }
+
+      .specimen-name {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .specimen-tabs {
+        display: flex;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .specimen-tab {
+        color: var(--pg-ink-muted);
+        padding-bottom: 2px;
+        border-bottom: 1px solid transparent;
+        transition: color 140ms var(--pg-ease), border-color 140ms var(--pg-ease);
+      }
+
+      .specimen-tab[aria-selected="true"] {
+        color: var(--pg-ink);
+        font-weight: 600;
+        border-bottom-color: var(--pg-ink);
+      }
+
+      .specimen-meta {
+        border-top: 1px solid var(--pg-rule);
+        padding-top: 12px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .specimen-rationale {
+        margin: 0;
+        font-size: 13px;
+        color: var(--pg-ink-muted);
+        line-height: 1.5;
+      }
+
+      .specimen-rationale strong {
+        color: var(--pg-ink);
+        font-weight: 600;
+      }
+
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--pg-ink-muted);
+      }
+
+      .swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .swatch-chip {
+        width: 11px;
+        height: 11px;
+        border: 1px solid rgba(22, 22, 20, 0.22);
+        display: inline-block;
+      }
+    }
+
+    @layer phone {
+      .phone-stage {
+        display: flex;
+        justify-content: center;
+      }
+
+      .phone {
+        width: 100%;
+        max-width: 372px;
+        aspect-ratio: 390 / 812;
+        min-height: 720px;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(22, 22, 20, 0.18);
+        background: #0b0c0e;
+        display: flex;
+        flex-direction: column;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .screen {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(4px);
+        transition: opacity 200ms var(--pg-ease), transform 200ms var(--pg-ease);
+      }
+
+      .screen.is-active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      /* Realistic simulated supermarket shelf camera backdrop */
+      .shelf-cam {
+        position: relative;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, #1d2023 0%, #2b2f33 34%, #181a1d 35%, #23272b 68%, #15171a 69%, #1f2226 100%);
+      }
+
+      .shelf-cam.is-lowlight {
+        filter: brightness(0.46) contrast(1.12);
+      }
+
+      .shelf-cam.is-torch {
+        filter: brightness(1.18) contrast(1.06);
+      }
+
+      .shelf-products {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      /* Subtle blurred supermarket packages behind the sharp rail */
+      .pkg {
+        position: absolute;
+        filter: blur(2.2px);
+        opacity: 0.72;
+      }
+
+      .pkg-a { left: 6%; top: 8%; width: 78px; height: 112px; background: linear-gradient(180deg, #d8d4c8 0%, #bfb9aa 45%, #374354 46%, #2b3544 100%); }
+      .pkg-b { left: 29%; top: 4%; width: 96px; height: 124px; background: linear-gradient(180deg, #e5e1d5 0%, #c8c4b8 58%, #525961 59%, #3d424a 100%); }
+      .pkg-c { left: 58%; top: 10%; width: 82px; height: 108px; background: linear-gradient(180deg, #4b5548 0%, #374034 62%, #d5cfb8 63%, #bbb59e 100%); }
+      .pkg-d { right: -4%; top: 6%; width: 68px; height: 116px; background: linear-gradient(180deg, #745d4a 0%, #594637 100%); }
+
+      /* Metal supermarket shelf edge strip */
+      .shelf-rail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 82px;
+        background: linear-gradient(180deg, #42464c 0%, #5b6068 12%, #31353b 18%, #26292e 88%, #17191c 100%);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Physical printed shelf price tag sitting on the rail */
+      .physical-tag {
+        width: 184px;
+        height: 68px;
+        background: #f3f0e5;
+        color: #161614;
+        padding: 7px 10px 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        position: relative;
+        transition: opacity 160ms var(--pg-ease), transform 180ms var(--pg-ease);
+      }
+
+      .physical-tag::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #161614;
+      }
+
+      .ptag-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-family: var(--font-mono);
+        font-size: 8px;
+        letter-spacing: 0.03em;
+        color: #4f4d45;
+        padding-left: 4px;
+      }
+
+      .ptag-main {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-left: 4px;
+      }
+
+      .ptag-price {
+        font-family: var(--font-sans);
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        color: #111110;
+      }
+
+      .ptag-unit {
+        font-family: var(--font-mono);
+        font-size: 7.5px;
+        color: #5b5950;
+        text-align: right;
+        line-height: 1.25;
+      }
+
+      .ptag-barcode {
+        height: 8px;
+        margin-left: 4px;
+        background: repeating-linear-gradient(
+          90deg,
+          #161614 0 1px, transparent 1px 3px,
+          #161614 3px 5px, transparent 5px 6px,
+          #161614 6px 7px, transparent 7px 10px,
+          #161614 10px 12px, transparent 12px 14px
+        );
+        opacity: 0.72;
+      }
+
+      .shelf-cam.is-searching .physical-tag {
+        transform: translate(34px, -10px) rotate(-4deg);
+        filter: blur(1.4px);
+        opacity: 0.72;
+      }
+
+      /* Micro cropped 160x80 shelf-tag thumbnails inside cart rows */
+      .tag-crop {
+        width: 56px;
+        height: 30px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 3px 5px;
+        font-family: var(--font-mono);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .tag-crop-price {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+
+      .tag-crop-bar {
+        height: 4px;
+        opacity: 0.55;
+        background: repeating-linear-gradient(
+          90deg,
+          currentColor 0 1px, transparent 1px 2.5px,
+          currentColor 2.5px 4px, transparent 4px 5.5px
+        );
+      }
+
+      /* Shared manual keypad overlay inside any phone */
+      .keypad-sheet {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        background: rgba(11, 12, 14, 0.62);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms var(--pg-ease);
+      }
+
+      .keypad-sheet.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .keypad-panel {
+        padding: 18px 18px 20px;
+        display: grid;
+        gap: 12px;
+        transform: translateY(16px);
+        transition: transform 200ms var(--pg-ease);
+      }
+
+      .keypad-sheet.is-open .keypad-panel {
+        transform: translateY(0);
+      }
+
+      .kp-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .kp-readout {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        padding: 8px 0 10px;
+        text-align: right;
+      }
+
+      .kp-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+      }
+
+      .kp-key {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 17px;
+        font-weight: 500;
+        transition: transform 110ms var(--pg-ease), background-color 110ms var(--pg-ease);
+      }
+
+      .kp-key:active {
+        transform: scale(0.96);
+      }
+
+      .kp-submit {
+        height: 48px;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+        transition: transform 110ms var(--pg-ease), opacity 120ms var(--pg-ease);
+      }
+
+      .kp-submit:active {
+        transform: scale(0.985);
+      }
+    }
+
+    /* =====================================================================
+       DIRECTION 1: ESL — BISTABLE E-INK SHELF LABEL
+       Seed: e-ink display | method's own colors | one big shape | very wide
+       ===================================================================== */
+    @layer dir-esl {
+      .phone--esl {
+        background: var(--esl-paper);
+        color: var(--esl-ink);
+      }
+
+      .esl-cam {
+        flex: 1 1 52%;
+        min-height: 0;
+        position: relative;
+        border-bottom: 1px solid var(--esl-ink);
+      }
+
+      .esl-hud-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 4;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+        background: linear-gradient(180deg, rgba(17, 17, 16, 0.72) 0%, rgba(17, 17, 16, 0) 100%);
+        color: var(--esl-paper);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .esl-lock-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--esl-ink);
+        color: var(--esl-paper);
+        padding: 4px 8px;
+        letter-spacing: 0.04em;
+      }
+
+      .esl-lock-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--esl-paper);
+      }
+
+      .esl-lock-tag.is-warn {
+        background: var(--esl-red);
+      }
+
+      .esl-top-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .esl-top-btn {
+        min-width: 40px;
+        height: 32px;
+        padding: 0 9px;
+        background: rgba(17, 17, 16, 0.82);
+        color: var(--esl-paper);
+        border: 1px solid rgba(234, 234, 228, 0.28);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: background-color 120ms var(--pg-ease), color 120ms var(--pg-ease);
+      }
+
+      .esl-top-btn[aria-pressed="true"] {
+        background: var(--esl-paper);
+        color: var(--esl-ink);
+        border-color: var(--esl-ink);
+      }
+
+      /* Optical architectural corner ticks — zero scrim blur */
+      .esl-reticle {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 214px;
+        height: 92px;
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .esl-reticle::before, .esl-reticle::after,
+      .esl-reticle span::before, .esl-reticle span::after {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-color: var(--esl-paper);
+        border-style: solid;
+        transition: transform 160ms var(--pg-ease), border-color 160ms var(--pg-ease);
+      }
+
+      .esl-reticle::before { top: 0; left: 0; border-width: 2px 0 0 2px; }
+      .esl-reticle::after { top: 0; right: 0; border-width: 2px 2px 0 0; }
+      .esl-reticle span::before { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+      .esl-reticle span::after { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+      .esl-cam.is-locked .esl-reticle::before { transform: translate(3px, 3px); }
+      .esl-cam.is-locked .esl-reticle::after { transform: translate(-3px, 3px); }
+      .esl-cam.is-locked .esl-reticle span::before { transform: translate(3px, -3px); }
+      .esl-cam.is-locked .esl-reticle span::after { transform: translate(-3px, -3px); }
+
+      /* Monolithic Bistable E-Ink Price Plate (ONE big shape) */
+      .esl-slab {
+        flex: 0 0 auto;
+        background: var(--esl-paper);
+        color: var(--esl-ink);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      /* Edge-to-edge hairline ink budget stroke */
+      .esl-budget-track {
+        height: 5px;
+        width: 100%;
+        background: var(--esl-paper-deep);
+        border-bottom: 1px solid var(--esl-rule);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .esl-budget-fill {
+        height: 100%;
+        background: var(--esl-ink);
+        transition: width 220ms var(--pg-ease), background-color 160ms var(--pg-ease);
+      }
+
+      .esl-budget-fill.is-warn {
+        background: var(--esl-red);
+      }
+
+      .esl-budget-fill.is-over {
+        background: repeating-linear-gradient(
+          -45deg,
+          var(--esl-red) 0 6px,
+          var(--esl-ink) 6px 10px
+        );
+      }
+
+      /* Poster-scale wide running total band */
+      .esl-total-band {
+        padding: 18px 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        text-align: left;
+        width: 100%;
+        border-bottom: 1px solid var(--esl-ink);
+        transition: background-color 140ms var(--pg-ease);
+      }
+
+      .esl-total-band:hover {
+        background: var(--esl-paper-deep);
+      }
+
+      .esl-total-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--esl-muted);
+      }
+
+      .esl-total-meta .is-alert,
+      .esl-cart-nav .is-alert {
+        color: var(--esl-red);
+        font-weight: 600;
+      }
+
+      .esl-total-figure {
+        font-family: var(--font-wide);
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.98;
+        color: var(--esl-ink);
+      }
+
+      /* Solid inverted bistable e-ink trigger plate */
+      .esl-action-plate {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        background: var(--esl-ink);
+        color: var(--esl-paper);
+        min-height: 82px;
+        border-bottom: 1px solid var(--esl-ink);
+        transition: background-color 120ms var(--pg-ease), color 120ms var(--pg-ease);
+      }
+
+      .esl-action-plate.is-flashing {
+        background: var(--esl-paper);
+        color: var(--esl-ink);
+      }
+
+      .esl-action-plate.is-searching {
+        background:
+          radial-gradient(rgba(17, 17, 16, 0.16) 1px, transparent 1px) 0 0 / 4px 4px,
+          var(--esl-paper);
+        color: var(--esl-ink);
+      }
+
+      .esl-add-btn {
+        padding: 14px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 3px;
+        text-align: left;
+        transition: transform 110ms var(--pg-ease);
+      }
+
+      .esl-add-btn:active {
+        transform: scale(0.985);
+      }
+
+      .esl-add-kicker {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.05em;
+        opacity: 0.72;
+      }
+
+      .esl-add-price {
+        font-family: var(--font-wide);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+
+      .esl-qty-box {
+        display: flex;
+        align-items: stretch;
+        border-left: 1px solid rgba(234, 234, 228, 0.24);
+      }
+
+      .esl-action-plate.is-searching .esl-qty-box,
+      .esl-action-plate.is-flashing .esl-qty-box {
+        border-left-color: var(--esl-ink);
+      }
+
+      .esl-qty-btn {
+        width: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 18px;
+      }
+
+      .esl-qty-val {
+        min-width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* Bottom utility + inline confirmation strip */
+      .esl-footer-strip {
+        height: 48px;
+        padding: 0 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+      }
+
+      .esl-inline-link {
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--esl-ink);
+        font-weight: 500;
+      }
+
+      .esl-inline-link.is-muted {
+        color: var(--esl-muted);
+      }
+
+      .esl-inline-link.is-accent {
+        color: var(--esl-red);
+        font-weight: 600;
+      }
+
+      /* ESL Cart Screen */
+      .esl-cart {
+        background: var(--esl-paper);
+        color: var(--esl-ink);
+      }
+
+      .esl-cart-head {
+        padding: 16px 18px 14px;
+        border-bottom: 1px solid var(--esl-ink);
+        display: grid;
+        gap: 8px;
+      }
+
+      .esl-cart-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .esl-cart-list {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .esl-row {
+        display: grid;
+        grid-template-columns: 56px 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--esl-rule);
+      }
+
+      .esl-row .tag-crop {
+        background: #f5f4ee;
+        color: var(--esl-ink);
+        border: 1px solid var(--esl-ink);
+        filter: grayscale(1) contrast(1.25);
+      }
+
+      .esl-row-name {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .esl-row-sub {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--esl-muted);
+        margin-top: 2px;
+      }
+
+      .esl-row-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+
+      .esl-row-total {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      .esl-mini-step {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--esl-rule);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .esl-mini-step button {
+        width: 24px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .esl-mini-step span {
+        min-width: 18px;
+        text-align: center;
+      }
+
+      .esl-finish {
+        height: 54px;
+        width: 100%;
+        background: var(--esl-ink);
+        color: var(--esl-paper);
+        font-family: var(--font-wide);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        border-top: 1px solid var(--esl-ink);
+      }
+
+      .phone--esl .keypad-panel {
+        background: var(--esl-paper);
+        color: var(--esl-ink);
+        border-top: 2px solid var(--esl-ink);
+      }
+      .phone--esl .kp-readout { border-bottom: 1px solid var(--esl-ink); font-family: var(--font-wide); }
+      .phone--esl .kp-grid { background: var(--esl-rule); border: 1px solid var(--esl-ink); }
+      .phone--esl .kp-key { background: var(--esl-paper); }
+      .phone--esl .kp-key:hover { background: var(--esl-paper-deep); }
+      .phone--esl .kp-submit { background: var(--esl-ink); color: var(--esl-paper); font-family: var(--font-wide); }
+    }
+
+    /* =====================================================================
+       DIRECTION 2: MONOLITH — COLD VERTICAL SPINE
+       Seed: phone screenshot | cold colors | seen from far below | vertical type
+       ===================================================================== */
+    @layer dir-monolith {
+      .phone--monolith {
+        background: var(--mon-void);
+        color: var(--mon-ink);
+      }
+
+      .mon-shell {
+        display: grid;
+        grid-template-columns: 38px 1fr;
+        height: 100%;
+      }
+
+      /* Left Vertical Architectural Spine + Rising Mercury Column */
+      .mon-spine {
+        position: relative;
+        border-right: 1px solid var(--mon-rule);
+        background: var(--mon-void);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0;
+        overflow: hidden;
+      }
+
+      .mon-mercury {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(88, 196, 246, 0.14);
+        border-top: 2px solid var(--mon-ice);
+        transition: height 260ms var(--pg-ease), background-color 160ms var(--pg-ease), border-color 160ms var(--pg-ease);
+        pointer-events: none;
+      }
+
+      .mon-mercury.is-warn {
+        background: rgba(236, 240, 244, 0.16);
+        border-top-color: var(--mon-ink);
+      }
+
+      .mon-mercury.is-over {
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(236, 240, 244, 0.24) 0 4px,
+          rgba(11, 12, 14, 0.9) 4px 8px
+        );
+        border-top: 2px solid var(--mon-ink);
+      }
+
+      .mon-spine-text {
+        position: relative;
+        z-index: 2;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: var(--mon-muted);
+        white-space: nowrap;
+        background: var(--mon-void);
+        padding: 6px 2px;
+      }
+
+      .mon-spine-pct {
+        position: relative;
+        z-index: 2;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--mon-ice);
+        background: var(--mon-void);
+        padding: 3px 2px;
+      }
+
+      .mon-spine-pct.is-warn, .mon-spine-pct.is-over {
+        color: var(--mon-ink);
+      }
+
+      .mon-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        position: relative;
+      }
+
+      .mon-cam {
+        flex: 1;
+        position: relative;
+        border-bottom: 1px solid var(--mon-rule);
+      }
+
+      /* Single horizontal optical ice-cyan lock laser */
+      .mon-laser {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 1px;
+        background: rgba(236, 240, 244, 0.28);
+        z-index: 3;
+        pointer-events: none;
+        transition: background-color 160ms var(--pg-ease), height 160ms var(--pg-ease);
+      }
+
+      .mon-cam.is-locked .mon-laser {
+        height: 2px;
+        background: var(--mon-ice);
+      }
+
+      .mon-reticle-readout {
+        position: absolute;
+        left: 14px;
+        top: calc(50% - 82px);
+        z-index: 4;
+        background: rgba(11, 12, 14, 0.92);
+        border: 1px solid var(--mon-rule);
+        padding: 5px 9px;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .mon-cam.is-locked .mon-reticle-readout {
+        border-color: var(--mon-ice);
+      }
+
+      .mon-reticle-price {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--mon-ink);
+      }
+
+      .mon-reticle-state {
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        color: var(--mon-ice);
+        letter-spacing: 0.06em;
+      }
+
+      .mon-cam:not(.is-locked) .mon-reticle-state {
+        color: var(--mon-muted);
+      }
+
+      /* Right-edge ergonomic thumb deck + bottom-low monumental total */
+      .mon-deck {
+        display: grid;
+        grid-template-columns: 1fr 84px;
+        background: var(--mon-void);
+        min-height: 238px;
+      }
+
+      .mon-left-zone {
+        padding: 18px 16px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-right: 1px solid var(--mon-rule);
+        min-width: 0;
+      }
+
+      .mon-utility-row {
+        display: flex;
+        gap: 14px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--mon-muted);
+      }
+
+      .mon-util-btn {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--mon-muted);
+        transition: color 130ms var(--pg-ease);
+      }
+
+      .mon-util-btn:hover, .mon-util-btn[aria-pressed="true"] {
+        color: var(--mon-ice);
+      }
+
+      .mon-inline-status {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--mon-muted);
+        min-height: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mon-inline-status button {
+        color: var(--mon-ice);
+        font-weight: 600;
+      }
+
+      .mon-total-wrap {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .mon-total-sub {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--mon-muted);
+      }
+
+      .mon-total-big {
+        font-size: 35px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.96;
+        color: var(--mon-ink);
+      }
+
+      /* Right-edge vertical hardware key strip */
+      .mon-key-col {
+        display: grid;
+        grid-template-rows: 46px 46px 1fr;
+      }
+
+      .mon-qty-strip {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-bottom: 1px solid var(--mon-rule);
+      }
+
+      .mon-qty-strip button {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        color: var(--mon-ink);
+        transition: background-color 120ms var(--pg-ease);
+      }
+
+      .mon-qty-strip button:first-child {
+        border-right: 1px solid var(--mon-rule);
+      }
+
+      .mon-qty-strip button:hover {
+        background: var(--mon-surface);
+      }
+
+      .mon-qty-read {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--mon-muted);
+        border-bottom: 1px solid var(--mon-rule);
+      }
+
+      .mon-add-key {
+        background: var(--mon-ink);
+        color: var(--mon-void);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 10px 6px;
+        transition: transform 110ms var(--pg-ease), background-color 130ms var(--pg-ease);
+      }
+
+      .mon-add-key:active {
+        transform: scale(0.975);
+      }
+
+      .mon-add-key:disabled {
+        background: var(--mon-surface);
+        color: var(--mon-muted);
+        cursor: not-allowed;
+      }
+
+      .mon-add-key-label {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .mon-add-key-amt {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      /* Monolith Cart Screen */
+      .mon-cart-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        height: 100%;
+      }
+
+      .mon-cart-head {
+        padding: 16px 16px 14px;
+        border-bottom: 1px solid var(--mon-rule);
+        display: grid;
+        gap: 8px;
+      }
+
+      .mon-cart-nav {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--mon-muted);
+      }
+
+      .mon-cart-nav button {
+        color: var(--mon-ice);
+      }
+
+      .mon-cart-list {
+        flex: 1;
+        overflow-y: auto;
+      }
+
+      .mon-row {
+        display: grid;
+        grid-template-columns: 52px 1fr auto;
+        gap: 11px;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--mon-rule);
+      }
+
+      .mon-row .tag-crop {
+        background: #171b22;
+        color: var(--mon-ink);
+        border: 1px solid #303744;
+      }
+
+      .mon-row-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .mon-row-sub {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--mon-muted);
+        margin-top: 2px;
+      }
+
+      .mon-row-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+
+      .mon-row-total {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .mon-mini-step {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--mon-rule);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .mon-mini-step button {
+        width: 24px;
+        height: 22px;
+        color: var(--mon-ink);
+      }
+
+      .mon-mini-step span {
+        min-width: 18px;
+        text-align: center;
+        color: var(--mon-muted);
+      }
+
+      .mon-finish {
+        height: 52px;
+        background: var(--mon-ink);
+        color: var(--mon-void);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .phone--monolith .keypad-panel {
+        background: var(--mon-void);
+        color: var(--mon-ink);
+        border-top: 1px solid var(--mon-ice);
+      }
+      .phone--monolith .kp-readout { border-bottom: 1px solid var(--mon-rule); }
+      .phone--monolith .kp-grid { background: var(--mon-rule); border: 1px solid var(--mon-rule); }
+      .phone--monolith .kp-key { background: var(--mon-surface); }
+      .phone--monolith .kp-key:hover { background: #1c212a; }
+      .phone--monolith .kp-submit { background: var(--mon-ink); color: var(--mon-void); }
+    }
+
+    /* =====================================================================
+       DIRECTION 3: PROPORTION — ARCHIVAL MOSAIC FIELD
+       Seed: mosaic tiles | one hue in charge | subject tiny in empty field | mixed found letters
+       ===================================================================== */
+    @layer dir-proportion {
+      .phone--proportion {
+        background: var(--pro-paper);
+        color: var(--pro-ink);
+      }
+
+      .pro-scanner {
+        padding: 16px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        gap: 14px;
+      }
+
+      .pro-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--pro-rule);
+      }
+
+      .pro-brand {
+        font-family: var(--font-serif);
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .pro-nav-links {
+        display: flex;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--pro-muted);
+      }
+
+      .pro-nav-links button {
+        padding-bottom: 2px;
+        border-bottom: 1px solid transparent;
+        transition: color 130ms var(--pg-ease), border-color 130ms var(--pg-ease);
+      }
+
+      .pro-nav-links button:hover,
+      .pro-nav-links button[aria-pressed="true"] {
+        color: var(--pro-cobalt);
+        border-bottom-color: var(--pro-cobalt);
+      }
+
+      /* Calm inset optical aperture framed by drafting crop marks */
+      .pro-aperture-frame {
+        position: relative;
+        padding: 10px;
+        border: 1px solid var(--pro-rule);
+        background: var(--pro-paper);
+      }
+
+      .pro-crop-mark {
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        pointer-events: none;
+      }
+      .pro-crop-mark::before, .pro-crop-mark::after {
+        content: "";
+        position: absolute;
+        background: var(--pro-ink);
+      }
+      .pro-crop-mark::before { width: 9px; height: 1px; top: 4px; left: 0; }
+      .pro-crop-mark::after { width: 1px; height: 9px; left: 4px; top: 0; }
+      .pro-crop-mark.tl { top: -5px; left: -5px; }
+      .pro-crop-mark.tr { top: -5px; right: -5px; }
+      .pro-crop-mark.bl { bottom: -5px; left: -5px; }
+      .pro-crop-mark.br { bottom: -5px; right: -5px; }
+
+      .pro-cam {
+        height: 212px;
+        width: 100%;
+        position: relative;
+        border: 1px solid var(--pro-ink);
+      }
+
+      .pro-cam.is-locked {
+        border-color: var(--pro-cobalt);
+        box-shadow: inset 0 0 0 1px var(--pro-cobalt);
+      }
+
+      .pro-aperture-caption {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--pro-muted);
+      }
+
+      .pro-aperture-price {
+        color: var(--pro-cobalt);
+        font-weight: 600;
+      }
+
+      /* Signature Moment: Live Proportional Spend Mosaic Strip */
+      .pro-mosaic-block {
+        display: grid;
+        gap: 6px;
+      }
+
+      .pro-mosaic-head {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--pro-muted);
+      }
+
+      .pro-mosaic-strip {
+        height: 26px;
+        display: flex;
+        gap: 2px;
+        background: var(--pro-paper);
+      }
+
+      .pro-tile {
+        height: 100%;
+        min-width: 6px;
+        position: relative;
+        transition: flex-grow 240ms var(--pg-ease), opacity 140ms var(--pg-ease);
+        cursor: pointer;
+      }
+
+      .pro-tile:hover {
+        opacity: 0.82;
+      }
+
+      .pro-tile--rem {
+        background: repeating-linear-gradient(
+          -45deg,
+          transparent 0 4px,
+          var(--pro-rule) 4px 5px
+        );
+        border: 1px solid var(--pro-rule);
+        cursor: default;
+      }
+
+      .pro-tile--over {
+        background: var(--pro-rust);
+      }
+
+      .pro-mosaic-focus {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--pro-muted);
+        min-height: 16px;
+      }
+
+      /* Editorial Balance Deck */
+      .pro-balance {
+        border-top: 1px solid var(--pro-rule);
+        padding-top: 14px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .pro-balance-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+      }
+
+      .pro-serif-label {
+        font-family: var(--font-serif);
+        font-style: italic;
+        font-size: 14px;
+        color: var(--pro-muted);
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .pro-total-figure {
+        font-size: 38px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 0.96;
+        color: var(--pro-ink);
+      }
+
+      .pro-rem-figure {
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--pro-muted);
+      }
+
+      .pro-rem-figure strong {
+        display: block;
+        font-size: 14px;
+        color: var(--pro-ink);
+        margin-bottom: 2px;
+      }
+
+      .pro-rem-figure.is-over strong {
+        color: var(--pro-rust);
+      }
+
+      .pro-controls {
+        display: grid;
+        grid-template-columns: 104px 1fr;
+        gap: 10px;
+      }
+
+      .pro-stepper {
+        height: 50px;
+        border: 1px solid var(--pro-ink);
+        display: grid;
+        grid-template-columns: 34px 1fr 34px;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 14px;
+      }
+
+      .pro-stepper button {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pro-stepper span {
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .pro-add-btn {
+        height: 50px;
+        background: var(--pro-cobalt);
+        color: var(--pro-paper);
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        transition: transform 110ms var(--pg-ease), background-color 140ms var(--pg-ease);
+      }
+
+      .pro-add-btn:active {
+        transform: scale(0.985);
+      }
+
+      .pro-add-btn:disabled {
+        background: var(--pro-stone);
+        color: var(--pro-muted);
+        cursor: not-allowed;
+      }
+
+      .pro-confirm-line {
+        min-height: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--pro-muted);
+      }
+
+      .pro-confirm-line button {
+        color: var(--pro-cobalt);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* Proportion Cart Screen with 2D Spend Mosaic */
+      .pro-cart {
+        background: var(--pro-paper);
+        color: var(--pro-ink);
+        padding: 16px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .pro-cart-mosaic {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .pro-map-row {
+        display: flex;
+        gap: 3px;
+        height: 46px;
+      }
+
+      .pro-map-tile {
+        min-width: 0;
+        padding: 6px 8px;
+        color: var(--pro-paper);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: left;
+        font-family: var(--font-mono);
+        font-size: 9.5px;
+        transition: opacity 130ms var(--pg-ease), transform 130ms var(--pg-ease);
+      }
+
+      .pro-cart-cap-note {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        color: var(--pro-muted);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .pro-cart-cap-note.is-over {
+        color: var(--pro-rust);
+        font-weight: 600;
+      }
+
+      .pro-map-tile.is-light-tile {
+        color: var(--pro-ink);
+      }
+
+      .pro-map-tile.is-selected {
+        outline: 2px solid var(--pro-ink);
+        outline-offset: -2px;
+      }
+
+      .pro-cart-list {
+        flex: 1;
+        overflow-y: auto;
+        border-top: 1px solid var(--pro-rule);
+      }
+
+      .pro-row {
+        display: grid;
+        grid-template-columns: 50px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 4px;
+        border-bottom: 1px solid var(--pro-rule);
+        transition: background-color 140ms var(--pg-ease);
+      }
+
+      .pro-row.is-highlighted {
+        background: var(--pro-stone);
+      }
+
+      .pro-row .tag-crop {
+        background: #faf9f4;
+        color: var(--pro-ink);
+        border: 1px solid var(--pro-rule);
+      }
+
+      .pro-row-name {
+        font-family: var(--font-serif);
+        font-size: 15px;
+        line-height: 1.2;
+      }
+
+      .pro-row-sub {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--pro-muted);
+        margin-top: 2px;
+      }
+
+      .pro-row-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+
+      .pro-row-total {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .pro-mini-step {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--pro-rule);
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .pro-mini-step button {
+        width: 22px;
+        height: 20px;
+      }
+
+      .pro-mini-step span {
+        min-width: 18px;
+        text-align: center;
+      }
+
+      .pro-finish {
+        height: 48px;
+        background: var(--pro-cobalt);
+        color: var(--pro-paper);
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+
+      .phone--proportion .keypad-panel {
+        background: var(--pro-paper);
+        color: var(--pro-ink);
+        border-top: 2px solid var(--pro-cobalt);
+      }
+      .phone--proportion .kp-readout { border-bottom: 1px solid var(--pro-rule); }
+      .phone--proportion .kp-grid { background: var(--pro-rule); border: 1px solid var(--pro-rule); }
+      .phone--proportion .kp-key { background: var(--pro-paper); }
+      .phone--proportion .kp-key:hover { background: var(--pro-stone); }
+      .phone--proportion .kp-submit { background: var(--pro-cobalt); color: var(--pro-paper); }
+    }
+
+    @layer states {
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+
+      @media (forced-colors: active) {
+        .phone, .esl-slab, .mon-spine, .pro-aperture-frame {
+          border: 1px solid CanvasText;
+        }
+        .esl-budget-fill, .mon-mercury, .pro-tile {
+          forced-color-adjust: none;
+          background: Highlight;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio">
+    <header class="masthead">
+      <div>
+        <h1 class="masthead-title">Cartman — Three Visual Directions</h1>
+        <p class="masthead-sub">Offline Android grocery price scanner. Three structurally distinct architectures built from Ziankyle restraint and fresh antialgorithm visual seeds. Tap prices, add items, or switch screens inside each phone.</p>
+      </div>
+
+      <div class="control-bar" role="toolbar" aria-label="Global mockup simulator">
+        <div class="ctrl-group">
+          <span class="ctrl-label">Screen</span>
+          <button class="ctrl-btn" data-global-view="scanner" aria-pressed="true">Scanner</button>
+          <button class="ctrl-btn" data-global-view="cart" aria-pressed="false">Cart</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Aisle tag</span>
+          <button class="ctrl-btn" id="cycleTagBtn" aria-pressed="false">Next shelf tag</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">OCR</span>
+          <button class="ctrl-btn" data-ocr="locked" aria-pressed="true">Locked</button>
+          <button class="ctrl-btn" data-ocr="searching" aria-pressed="false">Searching</button>
+          <button class="ctrl-btn" data-ocr="lowlight" aria-pressed="false">Low light</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label">Budget</span>
+          <button class="ctrl-btn" data-budget="normal" aria-pressed="true">74%</button>
+          <button class="ctrl-btn" data-budget="warn" aria-pressed="false">91%</button>
+          <button class="ctrl-btn" data-budget="over" aria-pressed="false">108%</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="gallery" aria-label="Visual direction specimens">
+
+      <!-- ===============================================================
+           DIRECTION 1: ESL (E-INK SHELF LABEL)
+           =============================================================== -->
+      <article class="specimen" data-dir="esl">
+        <div class="specimen-head">
+          <h2 class="specimen-name">ESL — Bistable E-Ink Plate</h2>
+          <div class="specimen-tabs" role="tablist" aria-label="ESL screens">
+            <button class="specimen-tab" role="tab" data-dir-tab="scanner" aria-selected="true">Scanner</button>
+            <button class="specimen-tab" role="tab" data-dir-tab="cart" aria-selected="false">Manifest</button>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone phone--esl" id="phone-esl">
+            <!-- SCANNER -->
+            <div class="screen is-active" data-screen="scanner">
+              <div class="shelf-cam esl-cam is-locked" data-cam>
+                <div class="shelf-products" aria-hidden="true">
+                  <div class="pkg pkg-a"></div>
+                  <div class="pkg pkg-b"></div>
+                  <div class="pkg pkg-c"></div>
+                  <div class="pkg pkg-d"></div>
+                </div>
+                <div class="shelf-rail">
+                  <div class="physical-tag" data-ptag>
+                    <div class="ptag-top"><span data-ptag-name>FRESH MILK 1L</span><span>SKU 4092</span></div>
+                    <div class="ptag-main">
+                      <span class="ptag-price" data-ptag-price>₱148.50</span>
+                      <span class="ptag-unit" data-ptag-unit>₱148.50/L<br>VAT INCL</span>
+                    </div>
+                    <div class="ptag-barcode"></div>
+                  </div>
+                </div>
+                <div class="esl-reticle" aria-hidden="true"><span></span></div>
+
+                <div class="esl-hud-top">
+                  <div class="esl-lock-tag" data-esl-status>
+                    <span class="esl-lock-dot" aria-hidden="true"></span>
+                    <span data-esl-status-text>LOCKED · 3F</span>
+                  </div>
+                  <div class="esl-top-actions">
+                    <button class="esl-top-btn" data-torch aria-pressed="false" aria-label="Toggle torch">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+                      <span>Light</span>
+                    </button>
+                    <button class="esl-top-btn" data-open-keypad aria-label="Manual keypad">123</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- One monolithic e-ink price-plate slab -->
+              <div class="esl-slab">
+                <div class="esl-budget-track" aria-hidden="true">
+                  <div class="esl-budget-fill" data-esl-bar style="width: 74%"></div>
+                </div>
+
+                <button class="esl-total-band" data-goto-cart aria-label="Open active cart manifest">
+                  <div class="esl-total-meta">
+                    <span data-esl-items>06 ITEMS · SM AURA</span>
+                    <span data-esl-cap>74% OF ₱2,500</span>
+                  </div>
+                  <div class="esl-total-figure" data-esl-total>₱1,842.50</div>
+                </button>
+
+                <div class="esl-action-plate" data-esl-plate>
+                  <button class="esl-add-btn" data-add-item>
+                    <span class="esl-add-kicker" data-esl-add-kicker>TAP PLATE TO ADD</span>
+                    <span class="esl-add-price" data-esl-add-price>+ ₱148.50</span>
+                  </button>
+                  <div class="esl-qty-box">
+                    <button class="esl-qty-btn" data-qty-dec aria-label="Decrease quantity">−</button>
+                    <span class="esl-qty-val" data-qty-val>1</span>
+                    <button class="esl-qty-btn" data-qty-inc aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+
+                <div class="esl-footer-strip" aria-live="polite" data-esl-footer>
+                  <button class="esl-inline-link is-muted" data-open-keypad>Manual entry</button>
+                  <button class="esl-inline-link" data-goto-cart>Open manifest</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CART MANIFEST -->
+            <div class="screen esl-cart" data-screen="cart">
+              <div class="esl-budget-track" aria-hidden="true">
+                <div class="esl-budget-fill" data-esl-bar-cart style="width: 74%"></div>
+              </div>
+              <div class="esl-cart-head">
+                <div class="esl-cart-nav">
+                  <button data-goto-scanner>← Scanner</button>
+                  <span data-esl-cap-cart>74% OF ₱2,500</span>
+                </div>
+                <div class="esl-total-figure" data-esl-total-cart>₱1,842.50</div>
+              </div>
+              <div class="esl-cart-list" data-esl-list></div>
+              <button class="esl-finish" data-finish>FINISH &amp; ARCHIVE TRIP</button>
+            </div>
+
+            <!-- KEYPAD -->
+            <div class="keypad-sheet" data-keypad>
+              <div class="keypad-panel">
+                <div class="kp-top"><span>MANUAL PRICE</span><button data-close-keypad>Close</button></div>
+                <div class="kp-readout" data-kp-display>₱0.00</div>
+                <div class="kp-grid" data-kp-grid></div>
+                <button class="kp-submit" data-kp-add>ADD TO CART</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-meta">
+          <p class="specimen-rationale"><strong>Why it fits Cartman:</strong> Supermarkets already run on bistable 3-pigment e-ink shelf labels. One monolithic e-ink plate replaces rounded card stacks; tapping Add flips the plate in a 140ms ink inversion, and ESL red pigment fires only at 85%+ budget.</p>
+          <div class="swatches">
+            <span class="swatch"><i class="swatch-chip" style="background:#eaeae4"></i>#EAEAE4</span>
+            <span class="swatch"><i class="swatch-chip" style="background:#111110"></i>#111110</span>
+            <span class="swatch"><i class="swatch-chip" style="background:#c62828"></i>#C62828</span>
+            <span class="swatch">Syne + IBM Plex Mono</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===============================================================
+           DIRECTION 2: MONOLITH (COLD VERTICAL SPINE)
+           =============================================================== -->
+      <article class="specimen" data-dir="monolith">
+        <div class="specimen-head">
+          <h2 class="specimen-name">MONOLITH — Cold Vertical Spine</h2>
+          <div class="specimen-tabs" role="tablist" aria-label="Monolith screens">
+            <button class="specimen-tab" role="tab" data-dir-tab="scanner" aria-selected="true">Scanner</button>
+            <button class="specimen-tab" role="tab" data-dir-tab="cart" aria-selected="false">Ledger</button>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone phone--monolith" id="phone-monolith">
+            <!-- SCANNER -->
+            <div class="screen is-active" data-screen="scanner">
+              <div class="mon-shell">
+                <aside class="mon-spine" aria-label="Trip budget column">
+                  <div class="mon-mercury" data-mon-mercury style="height: 74%"></div>
+                  <span class="mon-spine-pct" data-mon-pct>74%</span>
+                  <span class="mon-spine-text" data-mon-spine-text>SM HYPERMARKET · 06 ITEMS · CAP ₱2,500</span>
+                </aside>
+
+                <div class="mon-main">
+                  <div class="shelf-cam mon-cam is-locked" data-cam>
+                    <div class="shelf-products" aria-hidden="true">
+                      <div class="pkg pkg-a"></div>
+                      <div class="pkg pkg-b"></div>
+                      <div class="pkg pkg-c"></div>
+                      <div class="pkg pkg-d"></div>
+                    </div>
+                    <div class="shelf-rail">
+                      <div class="physical-tag" data-ptag>
+                        <div class="ptag-top"><span data-ptag-name>FRESH MILK 1L</span><span>SKU 4092</span></div>
+                        <div class="ptag-main">
+                          <span class="ptag-price" data-ptag-price>₱148.50</span>
+                          <span class="ptag-unit" data-ptag-unit>₱148.50/L<br>VAT INCL</span>
+                        </div>
+                        <div class="ptag-barcode"></div>
+                      </div>
+                    </div>
+                    <div class="mon-laser" aria-hidden="true"></div>
+                    <div class="mon-reticle-readout">
+                      <span class="mon-reticle-price" data-mon-locked>₱148.50</span>
+                      <span class="mon-reticle-state" data-mon-state>LOCK</span>
+                    </div>
+                  </div>
+
+                  <div class="mon-deck">
+                    <div class="mon-left-zone">
+                      <div class="mon-utility-row">
+                        <button class="mon-util-btn" data-torch aria-pressed="false">Torch</button>
+                        <button class="mon-util-btn" data-open-keypad>Keypad</button>
+                        <button class="mon-util-btn" data-goto-cart>Ledger</button>
+                      </div>
+
+                      <div class="mon-inline-status" aria-live="polite" data-mon-status>
+                        <span>Ready · right thumb to add</span>
+                      </div>
+
+                      <button class="mon-total-wrap" data-goto-cart aria-label="Open cart ledger">
+                        <span class="mon-total-sub" data-mon-sub>06 ITEMS · ₱657.50 LEFT</span>
+                        <span class="mon-total-big" data-mon-total>₱1,842.50</span>
+                      </button>
+                    </div>
+
+                    <div class="mon-key-col">
+                      <div class="mon-qty-strip">
+                        <button data-qty-dec aria-label="Decrease quantity">−</button>
+                        <button data-qty-inc aria-label="Increase quantity">+</button>
+                      </div>
+                      <div class="mon-qty-read" data-mon-qty>QTY 01</div>
+                      <button class="mon-add-key" data-add-item>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        <span class="mon-add-key-label">ADD</span>
+                        <span class="mon-add-key-amt" data-mon-add-amt>₱148.50</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CART LEDGER -->
+            <div class="screen" data-screen="cart">
+              <div class="mon-shell">
+                <aside class="mon-spine" aria-label="Trip budget ruler">
+                  <div class="mon-mercury" data-mon-mercury-cart style="height: 74%"></div>
+                  <span class="mon-spine-pct" data-mon-pct-cart>74%</span>
+                  <span class="mon-spine-text" data-mon-spine-text-cart>BUDGET RULER · CAP ₱2,500</span>
+                </aside>
+                <div class="mon-cart-main">
+                  <div class="mon-cart-head">
+                    <div class="mon-cart-nav">
+                      <button data-goto-scanner>← Scanner</button>
+                      <span data-mon-items-cart>06 ITEMS</span>
+                    </div>
+                    <div class="mon-total-big" data-mon-total-cart>₱1,842.50</div>
+                  </div>
+                  <div class="mon-cart-list" data-mon-list></div>
+                  <button class="mon-finish" data-finish>FINISH TRIP</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- KEYPAD -->
+            <div class="keypad-sheet" data-keypad>
+              <div class="keypad-panel">
+                <div class="kp-top"><span>MANUAL ENTRY</span><button data-close-keypad>Close</button></div>
+                <div class="kp-readout" data-kp-display>₱0.00</div>
+                <div class="kp-grid" data-kp-grid></div>
+                <button class="kp-submit" data-kp-add>ADD ITEM</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-meta">
+          <p class="specimen-rationale"><strong>Why it fits Cartman:</strong> One-handed cold-aisle ergonomics without top-bar clutter. A vertical mercury spine climbs up the left edge as budget fills, while a vertical hardware key strip puts qty and ADD right under the thumb.</p>
+          <div class="swatches">
+            <span class="swatch"><i class="swatch-chip" style="background:#0b0c0e"></i>#0B0C0E</span>
+            <span class="swatch"><i class="swatch-chip" style="background:#ecf0f4"></i>#ECF0F4</span>
+            <span class="swatch"><i class="swatch-chip" style="background:#58c4f6"></i>#58C4F6</span>
+            <span class="swatch">Archivo + IBM Plex Mono</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===============================================================
+           DIRECTION 3: PROPORTION (ARCHIVAL MOSAIC FIELD)
+           =============================================================== -->
+      <article class="specimen" data-dir="proportion">
+        <div class="specimen-head">
+          <h2 class="specimen-name">PROPORTION — Archival Mosaic Field</h2>
+          <div class="specimen-tabs" role="tablist" aria-label="Proportion screens">
+            <button class="specimen-tab" role="tab" data-dir-tab="scanner" aria-selected="true">Scanner</button>
+            <button class="specimen-tab" role="tab" data-dir-tab="cart" aria-selected="false">Mosaic</button>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone phone--proportion" id="phone-proportion">
+            <!-- SCANNER -->
+            <div class="screen is-active" data-screen="scanner">
+              <div class="pro-scanner">
+                <div class="pro-topbar">
+                  <span class="pro-brand">Cartman</span>
+                  <div class="pro-nav-links">
+                    <button data-torch aria-pressed="false">Light</button>
+                    <button data-open-keypad>Type</button>
+                    <button data-goto-cart data-pro-cart-link>Cart (6)</button>
+                  </div>
+                </div>
+
+                <!-- Calm inset optical aperture in warm archival paper -->
+                <div class="pro-aperture-frame">
+                  <i class="pro-crop-mark tl" aria-hidden="true"></i>
+                  <i class="pro-crop-mark tr" aria-hidden="true"></i>
+                  <i class="pro-crop-mark bl" aria-hidden="true"></i>
+                  <i class="pro-crop-mark br" aria-hidden="true"></i>
+
+                  <div class="shelf-cam pro-cam is-locked" data-cam>
+                    <div class="shelf-products" aria-hidden="true">
+                      <div class="pkg pkg-a"></div>
+                      <div class="pkg pkg-b"></div>
+                      <div class="pkg pkg-c"></div>
+                      <div class="pkg pkg-d"></div>
+                    </div>
+                    <div class="shelf-rail">
+                      <div class="physical-tag" data-ptag>
+                        <div class="ptag-top"><span data-ptag-name>FRESH MILK 1L</span><span>SKU 4092</span></div>
+                        <div class="ptag-main">
+                          <span class="ptag-price" data-ptag-price>₱148.50</span>
+                          <span class="ptag-unit" data-ptag-unit>₱148.50/L<br>VAT INCL</span>
+                        </div>
+                        <div class="ptag-barcode"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pro-aperture-caption">
+                    <span data-pro-ocr-text>Locked · 3 frames</span>
+                    <span class="pro-aperture-price" data-pro-locked>₱148.50</span>
+                  </div>
+                </div>
+
+                <!-- Proportional Spend Mosaic Strip -->
+                <div class="pro-mosaic-block">
+                  <div class="pro-mosaic-head">
+                    <span>Budget mosaic</span>
+                    <span data-pro-pct>74% of ₱2,500</span>
+                  </div>
+                  <div class="pro-mosaic-strip" data-pro-strip role="group" aria-label="Proportional item spend"></div>
+                  <div class="pro-mosaic-focus" data-pro-focus>Tap any tile to inspect its share of budget</div>
+                </div>
+
+                <!-- Editorial Balance Deck -->
+                <div class="pro-balance">
+                  <div class="pro-balance-row">
+                    <div>
+                      <span class="pro-serif-label">Running balance</span>
+                      <div class="pro-total-figure" data-pro-total>₱1,842.50</div>
+                    </div>
+                    <div class="pro-rem-figure" data-pro-rem-wrap>
+                      <strong data-pro-rem>₱657.50</strong>
+                      <span data-pro-rem-lbl>left in cap</span>
+                    </div>
+                  </div>
+
+                  <div class="pro-controls">
+                    <div class="pro-stepper">
+                      <button data-qty-dec aria-label="Decrease quantity">−</button>
+                      <span data-qty-val>1</span>
+                      <button data-qty-inc aria-label="Increase quantity">+</button>
+                    </div>
+                    <button class="pro-add-btn" data-add-item>
+                      <span>Add item</span>
+                      <span data-pro-add-amt>₱148.50</span>
+                    </button>
+                  </div>
+
+                  <div class="pro-confirm-line" aria-live="polite" data-pro-confirm>
+                    <span>SM Aura · offline</span>
+                    <button data-goto-cart>Inspect mosaic</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CART MOSAIC -->
+            <div class="screen pro-cart" data-screen="cart">
+              <div class="pro-topbar">
+                <button class="pro-nav-links" data-goto-scanner style="color:var(--pro-cobalt)">← Scanner</button>
+                <span class="pro-brand" data-pro-total-cart>₱1,842.50</span>
+              </div>
+              <div class="pro-cart-cap-note" data-pro-cart-cap>
+                <span>Spend share by item</span>
+                <span>74% of ₱2,500</span>
+              </div>
+              <div class="pro-cart-mosaic" data-pro-map></div>
+              <div class="pro-cart-list" data-pro-list></div>
+              <button class="pro-finish" data-finish>Archive trip</button>
+            </div>
+
+            <!-- KEYPAD -->
+            <div class="keypad-sheet" data-keypad>
+              <div class="keypad-panel">
+                <div class="kp-top"><span>Manual price</span><button data-close-keypad>Close</button></div>
+                <div class="kp-readout" data-kp-display>₱0.00</div>
+                <div class="kp-grid" data-kp-grid></div>
+                <button class="kp-submit" data-kp-add>Add to balance</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-meta">
+          <p class="specimen-rationale"><strong>Why it fits Cartman:</strong> Budgeting is visual proportion, not just a progress bar. An inset aperture calms the chaotic aisle inside warm Ziankyle paper while a live cobalt mosaic shows exactly which item owns your budget.</p>
+          <div class="swatches">
+            <span class="swatch"><i class="swatch-chip" style="background:#f6f4ee"></i>#F6F4EE</span>
+            <span class="swatch"><i class="swatch-chip" style="background:#151513"></i>#151513</span>
+            <span class="swatch"><i class="swatch-chip" style="background:#1c3faa"></i>#1C3FAA</span>
+            <span class="swatch">Newsreader + Archivo + Mono</span>
+          </div>
+        </div>
+      </article>
+
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const SHELF_TAGS = [
+        { name: 'FRESH MILK 1L', note: 'Fresh Milk 1L', cents: 14850, unit: '₱148.50/L\nVAT INCL' },
+        { name: 'ARABICA 250G', note: 'Ground Arabica 250g', cents: 24575, unit: '₱98.30/100G\nROASTED' },
+        { name: 'PANCIT 6-PACK', note: 'Pancit Canton ×6', cents: 8900, unit: '₱14.83/PC\nMULTIPACK' },
+        { name: 'OLIVE OIL 500ML', note: 'Olive Oil 500ml', cents: 38500, unit: '₱77.00/100ML\nEXTRA VIRGIN' }
+      ];
+
+      const BASE_ITEMS = [
+        { id: 1, name: 'Olive Oil 500ml', cents: 38500, qty: 1, time: '6:14 PM' },
+        { id: 2, name: 'Chicken Breast 1kg', cents: 28900, qty: 2, time: '6:16 PM' },
+        { id: 3, name: 'Jasmine Rice 5kg', cents: 31500, qty: 1, time: '6:19 PM' },
+        { id: 4, name: 'Greek Yogurt 500g', cents: 21800, qty: 1, time: '6:21 PM' },
+        { id: 5, name: 'Sourdough Loaf', cents: 18500, qty: 1, time: '6:23 PM' },
+        { id: 6, name: 'Calamansi Juice 1L', cents: 16150, qty: 1, time: '6:25 PM' }
+      ];
+
+      const BUDGET_CAPS = { normal: 250000, warn: 202000, over: 170000 };
+      const COBALT_TONES = ['#1c3faa', '#3458c2', '#5b7ad6', '#8ca4e3', '#bac9ee', '#d6d1c5'];
+
+      const state = {
+        tagIndex: 0,
+        ocr: 'locked', // locked | searching | lowlight
+        budgetMode: 'normal',
+        capCents: BUDGET_CAPS.normal,
+        torch: false,
+        qty: 1,
+        nextId: 7,
+        items: BASE_ITEMS.map(i => ({ ...i })),
+        lastAddedId: null,
+        selectedItemId: null,
+        kpBuffer: '',
+        kpTargetDir: null
+      };
+
+      const fmt = (cents) => '₱' + (cents / 100).toLocaleString('en-PH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const fmtWhole = (cents) => '₱' + Math.round(cents / 100).toLocaleString('en-PH');
+      const totalCents = () => state.items.reduce((s, i) => s + i.cents * i.qty, 0);
+      const totalCount = () => state.items.reduce((s, i) => s + i.qty, 0);
+      const currentTag = () => SHELF_TAGS[state.tagIndex];
+
+      // Build numeric keypads once
+      const KP_KEYS = ['1','2','3','4','5','6','7','8','9','.','0','⌫'];
+      document.querySelectorAll('[data-kp-grid]').forEach(grid => {
+        grid.innerHTML = KP_KEYS.map(k => `<button class="kp-key" data-kp="${k}">${k}</button>`).join('');
+      });
+
+      function setDirScreen(dir, screenName) {
+        const art = document.querySelector(`.specimen[data-dir="${dir}"]`);
+        if (!art) return;
+        art.querySelectorAll('[data-screen]').forEach(s => {
+          s.classList.toggle('is-active', s.dataset.screen === screenName);
+        });
+        art.querySelectorAll('[data-dir-tab]').forEach(t => {
+          t.setAttribute('aria-selected', String(t.dataset.dirTab === screenName));
+        });
+      }
+
+      function render() {
+        const tag = currentTag();
+        const sum = totalCents();
+        const cnt = totalCount();
+        const cap = state.capCents;
+        const pctRaw = Math.round((sum / cap) * 100);
+        const pctClamped = Math.min(100, Math.max(0, pctRaw));
+        const budgetClass = pctRaw >= 100 ? 'is-over' : pctRaw >= 85 ? 'is-warn' : '';
+        const isLocked = state.ocr === 'locked';
+        const lineCents = tag.cents * state.qty;
+        const remCents = cap - sum;
+
+        // Update all physical tags & camera states
+        document.querySelectorAll('[data-ptag-name]').forEach(el => el.textContent = tag.name);
+        document.querySelectorAll('[data-ptag-price]').forEach(el => el.textContent = fmt(tag.cents));
+        document.querySelectorAll('[data-ptag-unit]').forEach(el => el.innerHTML = tag.unit.replace('\n', '<br>'));
+        document.querySelectorAll('[data-cam]').forEach(cam => {
+          cam.classList.toggle('is-locked', isLocked);
+          cam.classList.toggle('is-searching', state.ocr === 'searching');
+          cam.classList.toggle('is-lowlight', state.ocr === 'lowlight' && !state.torch);
+          cam.classList.toggle('is-torch', state.torch);
+        });
+        document.querySelectorAll('[data-torch]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(state.torch));
+        });
+        document.querySelectorAll('[data-qty-val]').forEach(el => el.textContent = state.qty);
+
+        // --- DIRECTION 1: ESL ---
+        const eslStatus = document.querySelector('[data-esl-status]');
+        const eslStatusText = document.querySelector('[data-esl-status-text]');
+        eslStatus.classList.toggle('is-warn', state.ocr === 'lowlight');
+        eslStatusText.textContent =
+          state.ocr === 'locked' ? 'LOCKED · 3F' :
+          state.ocr === 'lowlight' ? 'LOW LIGHT · TAP LIGHT' : 'SCANNING SHELF';
+
+        ['[data-esl-bar]', '[data-esl-bar-cart]'].forEach(sel => {
+          const bar = document.querySelector(sel);
+          bar.style.width = pctClamped + '%';
+          bar.className = 'esl-budget-fill ' + budgetClass;
+        });
+
+        document.querySelector('[data-esl-items]').textContent = `${String(cnt).padStart(2, '0')} ITEMS · SM AURA`;
+        const eslCapText = pctRaw >= 100 ? `OVER BY ${fmt(-remCents)}` : `${pctRaw}% OF ${fmtWhole(cap)}`;
+        ['[data-esl-cap]', '[data-esl-cap-cart]'].forEach(sel => {
+          const el = document.querySelector(sel);
+          el.textContent = eslCapText;
+          el.classList.toggle('is-alert', pctRaw >= 85);
+        });
+        document.querySelector('[data-esl-total]').textContent = fmt(sum);
+        document.querySelector('[data-esl-total-cart]').textContent = fmt(sum);
+
+        const eslPlate = document.querySelector('[data-esl-plate]');
+        eslPlate.classList.toggle('is-searching', !isLocked);
+        const eslAddBtn = eslPlate.querySelector('[data-add-item]');
+        eslAddBtn.disabled = !isLocked;
+        document.querySelector('[data-esl-add-kicker]').textContent = isLocked ? 'TAP PLATE TO ADD' : 'AIM AT SHELF PRICE';
+        document.querySelector('[data-esl-add-price]').textContent = isLocked ? `+ ${fmt(lineCents)}` : '— —';
+
+        const eslFooter = document.querySelector('[data-esl-footer]');
+        const lastItem = state.items.find(i => i.id === state.lastAddedId);
+        if (lastItem) {
+          eslFooter.innerHTML = `
+            <span class="esl-inline-link">Added ${fmt(lastItem.cents)} ×${lastItem.qty}</span>
+            <span style="display:flex;gap:14px">
+              <button class="esl-inline-link" data-plus-one>+1</button>
+              <button class="esl-inline-link is-accent" data-undo>Undo</button>
+            </span>`;
+        } else {
+          eslFooter.innerHTML = `
+            <button class="esl-inline-link is-muted" data-open-keypad>Manual entry</button>
+            <button class="esl-inline-link" data-goto-cart>Open manifest (${cnt})</button>`;
+        }
+
+        document.querySelector('[data-esl-list]').innerHTML = state.items.map(it => `
+          <div class="esl-row">
+            <div class="tag-crop" aria-hidden="true">
+              <span class="tag-crop-price">${fmt(it.cents)}</span>
+              <span class="tag-crop-bar"></span>
+            </div>
+            <div>
+              <div class="esl-row-name">${it.name}</div>
+              <div class="esl-row-sub">${fmt(it.cents)} · ${it.time}</div>
+            </div>
+            <div class="esl-row-right">
+              <span class="esl-row-total">${fmt(it.cents * it.qty)}</span>
+              <div class="esl-mini-step">
+                <button data-item-dec="${it.id}" aria-label="Remove one">−</button>
+                <span>${it.qty}</span>
+                <button data-item-inc="${it.id}" aria-label="Add one">+</button>
+              </div>
+            </div>
+          </div>`).join('');
+
+        // --- DIRECTION 2: MONOLITH ---
+        ['[data-mon-mercury]', '[data-mon-mercury-cart]'].forEach(sel => {
+          const m = document.querySelector(sel);
+          m.style.height = pctClamped + '%';
+          m.className = 'mon-mercury ' + budgetClass;
+        });
+        ['[data-mon-pct]', '[data-mon-pct-cart]'].forEach(sel => {
+          const p = document.querySelector(sel);
+          p.textContent = pctRaw + '%';
+          p.className = 'mon-spine-pct ' + budgetClass;
+        });
+        document.querySelector('[data-mon-spine-text]').textContent =
+          `SM HYPERMARKET · ${String(cnt).padStart(2, '0')} ITEMS · CAP ${fmtWhole(cap)}`;
+        document.querySelector('[data-mon-spine-text-cart]').textContent =
+          `BUDGET RULER · CAP ${fmtWhole(cap)}`;
+        document.querySelector('[data-mon-locked]').textContent = isLocked ? fmt(tag.cents) : '— —';
+        document.querySelector('[data-mon-state]').textContent =
+          state.ocr === 'locked' ? 'LOCK' : state.ocr === 'lowlight' ? 'DARK' : 'SCAN';
+        document.querySelector('[data-mon-qty]').textContent = `QTY ${String(state.qty).padStart(2, '0')}`;
+        document.querySelector('[data-mon-add-amt]').textContent = isLocked ? fmt(lineCents) : 'WAIT';
+        document.querySelector('#phone-monolith [data-add-item]').disabled = !isLocked;
+        document.querySelector('[data-mon-total]').textContent = fmt(sum);
+        document.querySelector('[data-mon-total-cart]').textContent = fmt(sum);
+        document.querySelector('[data-mon-items-cart]').textContent = `${String(cnt).padStart(2, '0')} ITEMS`;
+        document.querySelector('[data-mon-sub]').textContent =
+          remCents >= 0
+            ? `${String(cnt).padStart(2, '0')} ITEMS · ${fmt(remCents)} LEFT`
+            : `${String(cnt).padStart(2, '0')} ITEMS · OVER ${fmt(-remCents)}`;
+
+        const monStatus = document.querySelector('[data-mon-status]');
+        if (lastItem) {
+          monStatus.innerHTML = `
+            <span>Added ${fmt(lastItem.cents)} ×${lastItem.qty}</span>
+            <button data-plus-one>+1</button>
+            <button data-undo>Undo</button>`;
+        } else {
+          monStatus.innerHTML = `<span>${state.ocr === 'lowlight' ? 'Low light · tap Torch' : 'Ready · right thumb to add'}</span>`;
+        }
+
+        document.querySelector('[data-mon-list]').innerHTML = state.items.map(it => `
+          <div class="mon-row">
+            <div class="tag-crop" aria-hidden="true">
+              <span class="tag-crop-price">${fmt(it.cents)}</span>
+              <span class="tag-crop-bar"></span>
+            </div>
+            <div>
+              <div class="mon-row-name">${it.name}</div>
+              <div class="mon-row-sub">${fmt(it.cents)} · ${it.time}</div>
+            </div>
+            <div class="mon-row-right">
+              <span class="mon-row-total">${fmt(it.cents * it.qty)}</span>
+              <div class="mon-mini-step">
+                <button data-item-dec="${it.id}" aria-label="Remove one">−</button>
+                <span>${it.qty}</span>
+                <button data-item-inc="${it.id}" aria-label="Add one">+</button>
+              </div>
+            </div>
+          </div>`).join('');
+
+        // --- DIRECTION 3: PROPORTION ---
+        document.querySelector('[data-pro-cart-link]').textContent = `Cart (${cnt})`;
+        document.querySelector('[data-pro-ocr-text]').textContent =
+          state.ocr === 'locked' ? `Locked · ${tag.note}` :
+          state.ocr === 'lowlight' ? 'Low light · enable Light' : 'Align shelf price in aperture';
+        document.querySelector('[data-pro-locked]').textContent = isLocked ? fmt(tag.cents) : 'Scanning';
+        document.querySelector('[data-pro-pct]').textContent = `${pctRaw}% of ${fmtWhole(cap)}`;
+        document.querySelector('[data-pro-total]').textContent = fmt(sum);
+        document.querySelector('[data-pro-total-cart]').textContent = fmt(sum);
+
+        const remWrap = document.querySelector('[data-pro-rem-wrap]');
+        remWrap.classList.toggle('is-over', remCents < 0);
+        document.querySelector('[data-pro-rem]').textContent = fmt(Math.abs(remCents));
+        document.querySelector('[data-pro-rem-lbl]').textContent = remCents >= 0 ? 'left in cap' : 'over budget';
+        document.querySelector('[data-pro-add-amt]').textContent = isLocked ? fmt(lineCents) : '—';
+        document.querySelector('#phone-proportion [data-add-item]').disabled = !isLocked;
+
+        const proConfirm = document.querySelector('[data-pro-confirm]');
+        if (lastItem) {
+          proConfirm.innerHTML = `
+            <span>Added ${lastItem.name} ×${lastItem.qty}</span>
+            <span style="display:flex;gap:12px">
+              <button data-plus-one>+1</button>
+              <button data-undo>Undo</button>
+            </span>`;
+        } else {
+          proConfirm.innerHTML = `
+            <span>SM Aura · offline</span>
+            <button data-goto-cart>Inspect mosaic</button>`;
+        }
+
+        // Proportional mosaic strip (scanner)
+        const denom = Math.max(cap, sum);
+        const strip = document.querySelector('[data-pro-strip]');
+        const tilesHtml = state.items.map((it, idx) => {
+          const share = ((it.cents * it.qty) / denom) * 100;
+          const isOverflowTile = sum > cap && idx === state.items.length - 1;
+          const color = isOverflowTile ? 'var(--pro-rust)' : COBALT_TONES[idx % COBALT_TONES.length];
+          return `<button class="pro-tile ${isOverflowTile ? 'pro-tile--over' : ''}" data-tile-id="${it.id}" style="flex:${Math.max(share, 3)} 1 0;background:${color}" title="${it.name}: ${Math.round((it.cents*it.qty)/cap*100)}% of cap" aria-label="${it.name}"></button>`;
+        }).join('');
+        const remTile = remCents > 0
+          ? `<div class="pro-tile pro-tile--rem" style="flex:${(remCents / denom) * 100} 1 0" aria-hidden="true"></div>`
+          : '';
+        strip.innerHTML = tilesHtml + remTile;
+
+        // 2D Proportional Spend Mosaic (cart — full-width balanced 2-row treemap)
+        const cartCapNote = document.querySelector('[data-pro-cart-cap]');
+        cartCapNote.classList.toggle('is-over', remCents < 0);
+        cartCapNote.innerHTML = remCents < 0
+          ? `<span>Over ${fmtWhole(cap)} cap by ${fmt(-remCents)}</span><span>${pctRaw}%</span>`
+          : `<span>Spend share by item</span><span>${pctRaw}% of ${fmtWhole(cap)}</span>`;
+
+        const map = document.querySelector('[data-pro-map]');
+        const sorted = [...state.items].sort((a, b) => (b.cents * b.qty) - (a.cents * a.qty));
+        const topSix = sorted.slice(0, 6);
+        const rows = [topSix.slice(0, 3), topSix.slice(3, 6)].filter(r => r.length > 0);
+        map.innerHTML = rows.map((row, rIdx) => `<div class="pro-map-row">${row.map((it, cIdx) => {
+          const idx = rIdx * 3 + cIdx;
+          const weight = Math.max(1, it.cents * it.qty);
+          const pctOfTotal = sum > 0 ? Math.round((it.cents * it.qty / sum) * 100) : 0;
+          const isOverLead = remCents < 0 && idx === 0;
+          const bg = isOverLead ? 'var(--pro-rust)' : COBALT_TONES[idx % COBALT_TONES.length];
+          const lightText = !isOverLead && idx >= 3 ? 'is-light-tile' : '';
+          const sel = state.selectedItemId === it.id ? 'is-selected' : '';
+          return `<button class="pro-map-tile ${lightText} ${sel}" data-map-id="${it.id}" style="flex:${weight} 1 0;background:${bg}">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${it.name}</span>
+            <strong>${pctOfTotal}%</strong>
+          </button>`;
+        }).join('')}</div>`).join('');
+
+        document.querySelector('[data-pro-list]').innerHTML = state.items.map(it => `
+          <div class="pro-row ${state.selectedItemId === it.id ? 'is-highlighted' : ''}" data-pro-row="${it.id}">
+            <div class="tag-crop" aria-hidden="true">
+              <span class="tag-crop-price">${fmt(it.cents)}</span>
+              <span class="tag-crop-bar"></span>
+            </div>
+            <div>
+              <div class="pro-row-name">${it.name}</div>
+              <div class="pro-row-sub">${fmt(it.cents)} · ${it.time}</div>
+            </div>
+            <div class="pro-row-right">
+              <span class="pro-row-total">${fmt(it.cents * it.qty)}</span>
+              <div class="pro-mini-step">
+                <button data-item-dec="${it.id}" aria-label="Remove one">−</button>
+                <span>${it.qty}</span>
+                <button data-item-inc="${it.id}" aria-label="Add one">+</button>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      function addCurrentItem() {
+        if (state.ocr !== 'locked') return;
+        const tag = currentTag();
+        const id = state.nextId++;
+        state.items.unshift({
+          id,
+          name: tag.note,
+          cents: tag.cents,
+          qty: state.qty,
+          time: 'Just now'
+        });
+        state.lastAddedId = id;
+        state.qty = 1;
+
+        // ESL bistable e-ink 140ms inversion flash
+        const plate = document.querySelector('[data-esl-plate]');
+        plate.classList.add('is-flashing');
+        setTimeout(() => plate.classList.remove('is-flashing'), 150);
+
+        render();
+      }
+
+      function openKeypad(dir) {
+        state.kpTargetDir = dir;
+        state.kpBuffer = '';
+        const phone = document.getElementById(`phone-${dir}`);
+        phone.querySelector('[data-kp-display]').textContent = '₱0.00';
+        phone.querySelector('[data-keypad]').classList.add('is-open');
+      }
+
+      function closeKeypad() {
+        document.querySelectorAll('[data-keypad]').forEach(k => k.classList.remove('is-open'));
+        state.kpTargetDir = null;
+      }
+
+      // Global toolbar events
+      document.querySelectorAll('[data-global-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.globalView;
+          document.querySelectorAll('[data-global-view]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          ['esl', 'monolith', 'proportion'].forEach(d => setDirScreen(d, view));
+        });
+      });
+
+      document.getElementById('cycleTagBtn').addEventListener('click', () => {
+        state.tagIndex = (state.tagIndex + 1) % SHELF_TAGS.length;
+        state.ocr = 'locked';
+        document.querySelectorAll('[data-ocr]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ocr === 'locked')));
+        render();
+      });
+
+      document.querySelectorAll('[data-ocr]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ocr = btn.dataset.ocr;
+          document.querySelectorAll('[data-ocr]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-budget]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.budgetMode = btn.dataset.budget;
+          state.capCents = BUDGET_CAPS[state.budgetMode];
+          document.querySelectorAll('[data-budget]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          render();
+        });
+      });
+
+      // Delegated phone interactions
+      document.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-dir-tab]');
+        if (tab) {
+          const dir = tab.closest('.specimen').dataset.dir;
+          setDirScreen(dir, tab.dataset.dirTab);
+          return;
+        }
+
+        const spec = e.target.closest('.specimen');
+        const dir = spec?.dataset.dir;
+
+        if (e.target.closest('[data-goto-cart]')) { setDirScreen(dir, 'cart'); return; }
+        if (e.target.closest('[data-goto-scanner]')) { setDirScreen(dir, 'scanner'); return; }
+        if (e.target.closest('[data-torch]')) { state.torch = !state.torch; render(); return; }
+        if (e.target.closest('[data-qty-inc]')) { state.qty = Math.min(99, state.qty + 1); render(); return; }
+        if (e.target.closest('[data-qty-dec]')) { state.qty = Math.max(1, state.qty - 1); render(); return; }
+        if (e.target.closest('[data-add-item]')) { addCurrentItem(); return; }
+
+        if (e.target.closest('[data-plus-one]')) {
+          const it = state.items.find(i => i.id === state.lastAddedId);
+          if (it) { it.qty += 1; render(); }
+          return;
+        }
+
+        if (e.target.closest('[data-undo]')) {
+          state.items = state.items.filter(i => i.id !== state.lastAddedId);
+          state.lastAddedId = null;
+          render();
+          return;
+        }
+
+        const inc = e.target.closest('[data-item-inc]');
+        if (inc) {
+          const it = state.items.find(i => i.id === Number(inc.dataset.itemInc));
+          if (it) { it.qty += 1; render(); }
+          return;
+        }
+
+        const dec = e.target.closest('[data-item-dec]');
+        if (dec) {
+          const id = Number(dec.dataset.itemDec);
+          const it = state.items.find(i => i.id === id);
+          if (it) {
+            it.qty -= 1;
+            if (it.qty <= 0) state.items = state.items.filter(x => x.id !== id);
+            render();
+          }
+          return;
+        }
+
+        const tile = e.target.closest('[data-tile-id]');
+        if (tile) {
+          const it = state.items.find(i => i.id === Number(tile.dataset.tileId));
+          if (it) {
+            const pct = Math.round((it.cents * it.qty / state.capCents) * 100);
+            document.querySelector('[data-pro-focus]').textContent = `${it.name} · ${fmt(it.cents * it.qty)} (${pct}% of cap)`;
+          }
+          return;
+        }
+
+        const mapTile = e.target.closest('[data-map-id]');
+        if (mapTile) {
+          const id = Number(mapTile.dataset.mapId);
+          state.selectedItemId = state.selectedItemId === id ? null : id;
+          render();
+          return;
+        }
+
+        if (e.target.closest('[data-open-keypad]') && dir) { openKeypad(dir); return; }
+        if (e.target.closest('[data-close-keypad]')) { closeKeypad(); return; }
+
+        const kpKey = e.target.closest('[data-kp]');
+        if (kpKey && state.kpTargetDir) {
+          const k = kpKey.dataset.kp;
+          if (k === '⌫') state.kpBuffer = state.kpBuffer.slice(0, -1);
+          else if (k === '.' && !state.kpBuffer.includes('.')) state.kpBuffer += '.';
+          else if (k !== '.' && state.kpBuffer.length < 7) state.kpBuffer += k;
+          const val = parseFloat(state.kpBuffer || '0');
+          const phone = document.getElementById(`phone-${state.kpTargetDir}`);
+          phone.querySelector('[data-kp-display]').textContent = fmt(Math.round(val * 100));
+          return;
+        }
+
+        if (e.target.closest('[data-kp-add]') && state.kpTargetDir) {
+          const cents = Math.round(parseFloat(state.kpBuffer || '0') * 100);
+          if (cents > 0) {
+            const id = state.nextId++;
+            state.items.unshift({ id, name: 'Manual entry', cents, qty: 1, time: 'Just now' });
+            state.lastAddedId = id;
+          }
+          closeKeypad();
+          render();
+          return;
+        }
+
+        if (e.target.closest('[data-finish]') && dir) {
+          const btn = e.target.closest('[data-finish]');
+          const prev = btn.textContent;
+          btn.textContent = 'ARCHIVED TO ROOM DB';
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeKeypad();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

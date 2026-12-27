@@ -149,6 +149,7 @@ fun CartmanRoot(viewModel: CartmanViewModel) {
                 onRemoveItem = viewModel::removeCartItem,
                 onUpdateBudget = viewModel::updateBudgetCap,
                 onUpdateTitle = viewModel::updateActiveTripTitle,
+                onOpenManualFromEmpty = { viewModel.openManualSheet(false) },
                 onFinishTrip = viewModel::finishActiveTrip,
                 onDismiss = viewModel::closeCartSheet,
             )

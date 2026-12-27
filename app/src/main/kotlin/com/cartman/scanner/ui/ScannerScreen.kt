@@ -18,6 +18,15 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -28,19 +37,23 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -82,6 +95,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +104,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -102,6 +117,9 @@ import com.cartman.scanner.ui.theme.CartmanColors
 import com.cartman.scanner.ui.theme.JetBrainsMono
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
+
+private data class FocusTapPoint(val x: Float, val y: Float, val id: Long)
 
 @Composable
 fun ScannerScreen(
@@ -125,6 +143,7 @@ fun ScannerScreen(
         )
     }
     var permissionRequestedOnce by remember { mutableStateOf(false) }
+    var focusTap by remember { mutableStateOf<FocusTapPoint?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -154,17 +173,27 @@ fun ScannerScreen(
             .fillMaxSize()
             .background(CartmanColors.BgObsidian),
     ) {
-        // 1. Live CameraX Preview OR Permission Fallback
+        // 1. Live CameraX Preview + Optical Reticle OR Permission Fallback
         if (hasCameraPermission) {
             CameraPreviewHost(
                 analyzer = analyzer,
                 isTorchOn = state.isTorchOn,
+                onFocusTap = { x, y -> focusTap = FocusTapPoint(x, y, System.nanoTime()) },
                 modifier = Modifier.fillMaxSize(),
             )
             ReticleScrimOverlay(
                 reticleState = state.reticleState,
+                isScanningActive = !state.isCameraAnalysisPaused,
                 modifier = Modifier.fillMaxSize(),
             )
+            focusTap?.let { tap ->
+                TapToFocusRing(
+                    tap = tap,
+                    onFinished = {
+                        if (focusTap?.id == tap.id) focusTap = null
+                    },
+                )
+            }
         } else {
             CameraPermissionFallback(
                 permanentlyDeniedHint = permissionRequestedOnce,
@@ -240,6 +269,7 @@ fun ScannerScreen(
 private fun CameraPreviewHost(
     analyzer: ReticleAnalyzer,
     isTorchOn: Boolean,
+    onFocusTap: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -268,6 +298,7 @@ private fun CameraPreviewHost(
 
             previewView.setOnTouchListener { v, event ->
                 if (event.action == MotionEvent.ACTION_UP) {
+                    onFocusTap(event.x, event.y)
                     val point = previewView.meteringPointFactory.createPoint(event.x, event.y)
                     val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF)
                         .setAutoCancelDuration(3, TimeUnit.SECONDS)
@@ -310,33 +341,97 @@ private fun CameraPreviewHost(
 }
 
 @Composable
+private fun TapToFocusRing(
+    tap: FocusTapPoint,
+    onFinished: () -> Unit,
+) {
+    val scale = remember(tap.id) { Animatable(1.35f) }
+    val alpha = remember(tap.id) { Animatable(1f) }
+    val ringSizePx = with(LocalDensity.current) { 54.dp.toPx() }
+
+    LaunchedEffect(tap.id) {
+        scale.animateTo(1f, animationSpec = tween(220))
+        alpha.animateTo(0f, animationSpec = tween(420))
+        onFinished()
+    }
+
+    Canvas(
+        modifier = Modifier
+            .offset {
+                IntOffset(
+                    x = (tap.x - ringSizePx / 2f).roundToInt(),
+                    y = (tap.y - ringSizePx / 2f).roundToInt(),
+                )
+            }
+            .size(54.dp)
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+                this.alpha = alpha.value
+            },
+    ) {
+        drawCircle(
+            color = CartmanColors.AccentTagYellow,
+            style = Stroke(width = 2.dp.toPx()),
+        )
+        drawCircle(
+            color = CartmanColors.AccentTagYellow.copy(alpha = 0.65f),
+            radius = 2.5.dp.toPx(),
+        )
+    }
+}
+
+@Composable
 private fun ReticleScrimOverlay(
     reticleState: ReticleState,
+    isScanningActive: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val bracketColor = when (reticleState) {
+    val targetColor = when (reticleState) {
         ReticleState.LOCKED -> CartmanColors.SemanticLockGreen
         ReticleState.LOW_LIGHT -> CartmanColors.SemanticAmberWarn
-        ReticleState.SEARCHING -> CartmanColors.TextOnDark.copy(alpha = 0.85f)
+        ReticleState.SEARCHING -> CartmanColors.TextOnDark.copy(alpha = 0.88f)
     }
+    val bracketColor by animateColorAsState(
+        targetValue = targetColor,
+        animationSpec = tween(200),
+        label = "BracketColor",
+    )
     val statusText = when (reticleState) {
         ReticleState.LOCKED -> "Price locked"
         ReticleState.LOW_LIGHT -> "Low light · tap torch"
         ReticleState.SEARCHING -> "Aim at price tag"
     }
 
-    Box(modifier = modifier) {
+    // Functional scan sweep line while actively searching; stops immediately on lock.
+    val sweepTransition = rememberInfiniteTransition(label = "ReticleSweep")
+    val sweepProgress by sweepTransition.animateFloat(
+        initialValue = 0.14f,
+        targetValue = 0.86f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1650, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "SweepY",
+    )
+
+    BoxWithConstraints(modifier = modifier) {
+        val density = LocalDensity.current
+        val wPx = with(density) { maxWidth.toPx() }
+        val hPx = with(density) { maxHeight.toPx() }
+        val rectWPx = wPx * ReticleCropMath.RETICLE_WIDTH_FRACTION
+        val rectHPx = (rectWPx / ReticleCropMath.RETICLE_ASPECT_RATIO)
+            .coerceAtMost(hPx * ReticleCropMath.RETICLE_MAX_HEIGHT_FRACTION)
+        val topPx = (hPx * ReticleCropMath.RETICLE_CENTER_Y_FRACTION) - rectHPx / 2f
+        val pillTopDp = with(density) { (topPx - 40.dp.toPx()).coerceAtLeast(100.dp.toPx()).toDp() }
+
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen),
         ) {
-            val rectW = size.width * ReticleCropMath.RETICLE_WIDTH_FRACTION
-            val rectH = (rectW / ReticleCropMath.RETICLE_ASPECT_RATIO)
-                .coerceAtMost(size.height * ReticleCropMath.RETICLE_MAX_HEIGHT_FRACTION)
-            val left = (size.width - rectW) / 2f
-            val top = (size.height * ReticleCropMath.RETICLE_CENTER_Y_FRACTION) - rectH / 2f
-            val reticleRect = Rect(Offset(left, top), Size(rectW, rectH))
+            val left = (size.width - rectWPx) / 2f
+            val reticleRect = Rect(Offset(left, topPx), Size(rectWPx, rectHPx))
 
             // 65% dark scrim outside reticle (WCAG contrast for overlays)
             drawRect(color = Color.Black.copy(alpha = 0.65f))
@@ -353,41 +448,52 @@ private fun ReticleScrimOverlay(
             // Crisp optical corner brackets
             val strokePx = 2.5.dp.toPx()
             val arm = 22.dp.toPx()
-            val stroke = Stroke(width = strokePx, cap = StrokeCap.Round)
             val r = reticleRect
-            // Top-left
             drawLine(bracketColor, Offset(r.left, r.top + arm), Offset(r.left, r.top), strokePx, StrokeCap.Round)
             drawLine(bracketColor, Offset(r.left, r.top), Offset(r.left + arm, r.top), strokePx, StrokeCap.Round)
-            // Top-right
             drawLine(bracketColor, Offset(r.right - arm, r.top), Offset(r.right, r.top), strokePx, StrokeCap.Round)
             drawLine(bracketColor, Offset(r.right, r.top), Offset(r.right, r.top + arm), strokePx, StrokeCap.Round)
-            // Bottom-left
             drawLine(bracketColor, Offset(r.left, r.bottom - arm), Offset(r.left, r.bottom), strokePx, StrokeCap.Round)
             drawLine(bracketColor, Offset(r.left, r.bottom), Offset(r.left + arm, r.bottom), strokePx, StrokeCap.Round)
-            // Bottom-right
             drawLine(bracketColor, Offset(r.right - arm, r.bottom), Offset(r.right, r.bottom), strokePx, StrokeCap.Round)
             drawLine(bracketColor, Offset(r.right, r.bottom), Offset(r.right, r.bottom - arm), strokePx, StrokeCap.Round)
 
             if (reticleState == ReticleState.LOCKED) {
                 drawRoundRect(
-                    color = bracketColor.copy(alpha = 0.25f),
+                    color = bracketColor.copy(alpha = 0.28f),
                     topLeft = r.topLeft,
                     size = r.size,
                     cornerRadius = CornerRadius(12.dp.toPx(), 12.dp.toPx()),
-                    style = stroke,
+                    style = Stroke(width = 1.5.dp.toPx()),
+                )
+            } else if (isScanningActive) {
+                val beamY = r.top + r.height * sweepProgress
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            CartmanColors.SemanticLockGreen.copy(alpha = 0.72f),
+                            Color.Transparent,
+                        ),
+                        startX = r.left + 14.dp.toPx(),
+                        endX = r.right - 14.dp.toPx(),
+                    ),
+                    start = Offset(r.left + 14.dp.toPx(), beamY),
+                    end = Offset(r.right - 14.dp.toPx(), beamY),
+                    strokeWidth = 1.75.dp.toPx(),
+                    cap = StrokeCap.Round,
                 )
             }
         }
 
-        // Status pill positioned cleanly above the reticle
+        // Status pill anchored cleanly 14dp directly above the reticle edge
         Surface(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .statusBarsPadding()
-                .padding(top = 188.dp)
+                .padding(top = pillTopDp)
                 .semantics { liveRegion = LiveRegionMode.Polite },
             shape = RoundedCornerShape(999.dp),
-            color = CartmanColors.BgObsidian.copy(alpha = 0.84f),
+            color = CartmanColors.BgObsidian.copy(alpha = 0.86f),
             border = BorderStroke(1.dp, CartmanColors.WhisperRimStrong),
         ) {
             Row(
@@ -428,7 +534,7 @@ private fun TopScannerHud(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        CartmanColors.BgObsidian.copy(alpha = 0.90f),
+                        CartmanColors.BgObsidian.copy(alpha = 0.92f),
                         CartmanColors.BgObsidian.copy(alpha = 0.45f),
                         Color.Transparent,
                     )
@@ -448,13 +554,18 @@ private fun TopScannerHud(
                     .padding(end = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
+                // Rolling vertical odometer transition on total updates
                 AnimatedContent(
-                    targetState = MoneyFormatter.formatCents(runningTotalCents, currencySymbol),
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    targetState = runningTotalCents,
+                    transitionSpec = {
+                        val up = targetState >= initialState
+                        (slideInVertically(tween(220)) { if (up) it / 3 else -it / 3 } + fadeIn(tween(180))) togetherWith
+                            (slideOutVertically(tween(180)) { if (up) -it / 3 else it / 3 } + fadeOut(tween(140)))
+                    },
                     label = "RunningTotal",
-                ) { formatted ->
+                ) { cents ->
                     Text(
-                        text = formatted,
+                        text = MoneyFormatter.formatCents(cents, currencySymbol),
                         style = MaterialTheme.typography.displaySmall,
                         color = CartmanColors.TextOnDark,
                         maxLines = 1,
@@ -473,8 +584,16 @@ private fun TopScannerHud(
                         color = CartmanColors.TextOnDark.copy(alpha = 0.78f),
                     )
                     if (budgetProgress != null) {
-                        val accent = budgetAccentColor(budgetProgress)
-                        val clamped = budgetProgress.coerceIn(0f, 1f)
+                        val animatedFill by animateFloatAsState(
+                            targetValue = budgetProgress.coerceIn(0f, 1f),
+                            animationSpec = tween(280),
+                            label = "HudBudgetFill",
+                        )
+                        val accent by animateColorAsState(
+                            targetValue = budgetAccentColor(budgetProgress),
+                            animationSpec = tween(220),
+                            label = "HudBudgetColor",
+                        )
                         Box(
                             modifier = Modifier
                                 .size(width = 68.dp, height = 4.dp)
@@ -483,7 +602,7 @@ private fun TopScannerHud(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth(clamped)
+                                    .fillMaxWidth(animatedFill)
                                     .height(4.dp)
                                     .clip(CircleShape)
                                     .background(accent),
@@ -645,6 +764,8 @@ private fun ThumbControlDeck(
     val isLocked = lockedPriceCents != null
     val formattedUnit = lockedPriceCents?.let { MoneyFormatter.formatCents(it, currencySymbol) }
     val formattedLine = lockedPriceCents?.let { MoneyFormatter.formatCents(it * pendingQuantity, currencySymbol) }
+    val addInteraction = remember { MutableInteractionSource() }
+    val keypadInteraction = remember { MutableInteractionSource() }
 
     Surface(
         modifier = Modifier
@@ -658,166 +779,206 @@ private fun ThumbControlDeck(
         color = CartmanColors.BgObsidian,
         border = BorderStroke(1.dp, CartmanColors.WhisperRim),
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.045f),
+                            Color.Transparent,
+                        ),
+                        endY = 80f,
+                    )
+                ),
         ) {
-            // Row 1: Punched-hole warm-ivory Price Tag Pill + Dark Qty Stepper
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                PunchedPriceTagPill(
-                    priceText = formattedUnit ?: "Aim at shelf tag",
-                    isLocked = isLocked,
-                    trailingHint = if (isLocked) "Edit" else "Type",
-                    onClick = onTagClick,
-                    modifier = Modifier.weight(1f),
-                )
-                DarkQtyStepper(
-                    quantity = pendingQuantity,
-                    onDecrement = onDecrementQty,
-                    onIncrement = onIncrementQty,
-                )
-            }
+                // Row 1: Punched-hole warm-ivory Price Tag Pill + Dark Qty Stepper
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PunchedPriceTagPill(
+                        priceText = formattedUnit ?: "Aim at shelf tag",
+                        isLocked = isLocked,
+                        trailingHint = if (isLocked) "Edit" else "Type",
+                        onClick = onTagClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DarkQtyStepper(
+                        quantity = pendingQuantity,
+                        onDecrement = onDecrementQty,
+                        onIncrement = onIncrementQty,
+                    )
+                }
 
-            // Row 2: 60dp Golden-Yellow Primary CTA + 60dp Keypad Button
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Button(
-                    onClick = onAddClick,
-                    enabled = isLocked,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(60.dp)
-                        .semantics {
-                            contentDescription = if (formattedLine != null) {
-                                "Add $formattedLine to cart"
-                            } else {
-                                "Scan a price tag or tap keypad to add"
+                // Row 2: 60dp Golden-Yellow Primary CTA + 60dp Keypad Button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Button(
+                        onClick = onAddClick,
+                        enabled = isLocked,
+                        interactionSource = addInteraction,
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 60.dp)
+                            .tactilePressScale(addInteraction)
+                            .semantics {
+                                contentDescription = if (formattedLine != null) {
+                                    "Add $formattedLine to cart"
+                                } else {
+                                    "Scan a price tag or tap keypad to add"
+                                }
+                            },
+                        shape = RoundedCornerShape(16.dp),
+                        contentPadding = PaddingValues(start = 18.dp, end = 14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CartmanColors.AccentTagYellow,
+                            contentColor = CartmanColors.TextOnIvory,
+                            disabledContainerColor = CartmanColors.BgSurfaceAlt,
+                            disabledContentColor = CartmanColors.TextOnDarkMuted,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(19.dp),
+                                )
+                                Text(
+                                    text = "Add to cart",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                )
                             }
-                        },
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 18.dp,
-                        end = 14.dp,
-                    ),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CartmanColors.AccentTagYellow,
-                        contentColor = CartmanColors.TextOnIvory,
-                        disabledContainerColor = CartmanColors.BgSurfaceAlt,
-                        disabledContentColor = CartmanColors.TextOnDarkMuted,
-                    ),
+                            if (formattedLine != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(CartmanColors.TextOnIvory.copy(alpha = 0.12f))
+                                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                                ) {
+                                    Text(
+                                        text = formattedLine,
+                                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                                        color = CartmanColors.TextOnIvory,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Surface(
+                        onClick = onKeypadClick,
+                        interactionSource = keypadInteraction,
+                        modifier = Modifier
+                            .size(60.dp)
+                            .tactilePressScale(keypadInteraction)
+                            .semantics { contentDescription = "Open manual price keypad" },
+                        shape = RoundedCornerShape(16.dp),
+                        color = CartmanColors.BgSurface,
+                        border = BorderStroke(1.dp, CartmanColors.WhisperRim),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Dialpad,
+                                contentDescription = null,
+                                tint = CartmanColors.TextOnDark,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+                }
+
+                // Row 3: Full-width tactile Active Cart Bar with solid gold item count badge
+                Surface(
+                    onClick = onOpenCart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .semantics { contentDescription = "Open active cart, $activeItemCount items" },
+                    shape = RoundedCornerShape(14.dp),
+                    color = CartmanColors.BgSurface,
+                    border = BorderStroke(1.dp, CartmanColors.WhisperRim),
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(19.dp),
-                            )
-                            Text(
-                                text = "Add to cart",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            )
-                        }
-                        if (formattedLine != null) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(CartmanColors.TextOnIvory.copy(alpha = 0.12f))
-                                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                            ) {
-                                Text(
-                                    text = formattedLine,
-                                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-                                    color = CartmanColors.TextOnIvory,
+                            if (activeItemCount > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(CartmanColors.AccentTagYellow)
+                                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = activeItemCount.toString(),
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp,
+                                        ),
+                                        color = CartmanColors.TextOnIvory,
+                                    )
+                                }
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.ShoppingCart,
+                                    contentDescription = null,
+                                    tint = CartmanColors.AccentTagYellow,
+                                    modifier = Modifier.size(16.dp),
                                 )
                             }
+                            Text(
+                                text = if (activeItemCount == 0) "Active cart · empty" else "Active cart",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = CartmanColors.TextOnDark,
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (activeItemCount > 0) {
+                                Text(
+                                    text = "View",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = CartmanColors.TextOnDarkMuted,
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowUp,
+                                contentDescription = null,
+                                tint = CartmanColors.TextOnDarkMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                     }
-                }
-
-                Surface(
-                    onClick = onKeypadClick,
-                    modifier = Modifier
-                        .size(60.dp)
-                        .semantics { contentDescription = "Open manual price keypad" },
-                    shape = RoundedCornerShape(16.dp),
-                    color = CartmanColors.BgSurface,
-                    border = BorderStroke(1.dp, CartmanColors.WhisperRim),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Dialpad,
-                            contentDescription = null,
-                            tint = CartmanColors.TextOnDark,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                }
-            }
-
-            // Row 3: Full-width tactile Active Cart Pull Bar
-            Surface(
-                onClick = onOpenCart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .semantics { contentDescription = "Open active cart, $activeItemCount items" },
-                shape = RoundedCornerShape(14.dp),
-                color = CartmanColors.BgSurface,
-                border = BorderStroke(1.dp, CartmanColors.WhisperRim),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ShoppingCart,
-                            contentDescription = null,
-                            tint = CartmanColors.AccentTagYellow,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = if (activeItemCount == 0) {
-                                "Active cart · empty"
-                            } else if (activeItemCount == 1) {
-                                "Active cart · 1 item"
-                            } else {
-                                "Active cart · $activeItemCount items"
-                            },
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = CartmanColors.TextOnDark,
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = null,
-                        tint = CartmanColors.TextOnDarkMuted,
-                        modifier = Modifier.size(18.dp),
-                    )
                 }
             }
         }

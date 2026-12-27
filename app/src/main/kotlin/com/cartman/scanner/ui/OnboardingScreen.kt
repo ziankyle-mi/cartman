@@ -1,9 +1,18 @@
 package com.cartman.scanner.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -77,14 +89,9 @@ fun OnboardingScreen(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(CartmanColors.AccentTagYellow),
-                )
+                CartmanLogoMark(size = 28.dp)
                 Text(
                     text = "Cartman",
                     style = MaterialTheme.typography.titleLarge,
@@ -121,7 +128,7 @@ fun OnboardingScreen(
             }
         }
 
-        // Page dots
+        // Animated page indicator pills
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -131,11 +138,16 @@ fun OnboardingScreen(
         ) {
             repeat(3) { idx ->
                 val active = pagerState.currentPage == idx
+                val pillWidth by animateDpAsState(
+                    targetValue = if (active) 26.dp else 6.dp,
+                    animationSpec = tween(220),
+                    label = "PageDot",
+                )
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
                         .height(6.dp)
-                        .width(if (active) 24.dp else 6.dp)
+                        .width(pillWidth)
                         .clip(CircleShape)
                         .background(
                             if (active) CartmanColors.AccentTagYellow else CartmanColors.BgSurfaceAlt
@@ -144,8 +156,9 @@ fun OnboardingScreen(
             }
         }
 
-        // Primary bottom CTA (thumb zone, 60dp height)
+        // Primary bottom CTA (thumb zone, 60dp height, tactile spring press)
         val isLast = pagerState.currentPage == 2
+        val ctaInteraction = remember { MutableInteractionSource() }
         Button(
             onClick = {
                 if (isLast) {
@@ -154,9 +167,11 @@ fun OnboardingScreen(
                     scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                 }
             },
+            interactionSource = ctaInteraction,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp),
+                .height(60.dp)
+                .tactilePressScale(ctaInteraction),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = CartmanColors.AccentTagYellow,
@@ -222,20 +237,46 @@ private fun OnboardingPageAim(currency: String) {
                     }
                 }
 
+                val scanTransition = rememberInfiniteTransition(label = "DemoScan")
+                val scanY by scanTransition.animateFloat(
+                    initialValue = 0.18f,
+                    targetValue = 0.82f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(durationMillis = 1900, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "ScanLineY",
+                )
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
                         .border(2.dp, CartmanColors.SemanticLockGreen, RoundedCornerShape(18.dp))
-                        .background(CartmanColors.CardIvory)
-                        .padding(vertical = 26.dp, horizontal = 20.dp),
+                        .background(CartmanColors.CardIvory),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = "${currency}45.00",
                         style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp),
                         color = CartmanColors.TextOnIvory,
+                        modifier = Modifier.padding(vertical = 26.dp, horizontal = 20.dp),
                     )
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        val y = size.height * scanY
+                        drawLine(
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    CartmanColors.SemanticLockGreen.copy(alpha = 0.72f),
+                                    Color.Transparent,
+                                )
+                            ),
+                            start = Offset(12.dp.toPx(), y),
+                            end = Offset(size.width - 12.dp.toPx(), y),
+                            strokeWidth = 2.dp.toPx(),
+                        )
+                    }
                 }
 
                 Row(

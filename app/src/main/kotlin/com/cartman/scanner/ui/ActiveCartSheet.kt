@@ -1,5 +1,8 @@
 package com.cartman.scanner.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,6 +74,7 @@ fun ActiveCartSheet(
     onRemoveItem: (CartItemEntity) -> Unit,
     onUpdateBudget: (Long?) -> Unit,
     onUpdateTitle: (String) -> Unit,
+    onOpenManualFromEmpty: () -> Unit,
     onFinishTrip: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -152,18 +156,38 @@ fun ActiveCartSheet(
 
             // Itemized Cart List
             if (items.isEmpty()) {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp),
-                    contentAlignment = Alignment.Center,
+                        .padding(vertical = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    CartmanLogoMark(size = 44.dp)
                     Text(
-                        text = "No items scanned yet.\nPoint at a price tag or tap the keypad.",
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
+                        text = "Your cart is empty",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = CartmanColors.TextOnDark,
+                    )
+                    Text(
+                        text = "Point at a shelf tag or enter a price manually.",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = CartmanColors.TextOnDarkMuted,
                         textAlign = TextAlign.Center,
                     )
+                    Surface(
+                        onClick = onOpenManualFromEmpty,
+                        shape = RoundedCornerShape(14.dp),
+                        color = CartmanColors.BgSurface,
+                        border = BorderStroke(1.dp, CartmanColors.WhisperRimStrong),
+                    ) {
+                        Text(
+                            text = "Enter price manually",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = CartmanColors.AccentTagYellow,
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                        )
+                    }
                 }
             } else {
                 LazyColumn(
@@ -177,6 +201,7 @@ fun ActiveCartSheet(
                         val dismissState = rememberSwipeToDismissBoxState()
                         SwipeToDismissBox(
                             state = dismissState,
+                            modifier = Modifier.animateItem(),
                             enableDismissFromStartToEnd = false,
                             onDismiss = { direction ->
                                 if (direction == SwipeToDismissBoxValue.EndToStart) {
@@ -309,7 +334,16 @@ private fun BudgetCapCard(
                 }
             } else {
                 val progress = runningTotalCents.toFloat() / budgetCents.toFloat()
-                val accent = budgetAccentColor(progress)
+                val animatedProgress by animateFloatAsState(
+                    targetValue = progress.coerceIn(0f, 1f),
+                    animationSpec = tween(320),
+                    label = "BudgetBarWidth",
+                )
+                val accent by animateColorAsState(
+                    targetValue = budgetAccentColor(progress),
+                    animationSpec = tween(260),
+                    label = "BudgetBarColor",
+                )
                 val diff = budgetCents - runningTotalCents
                 val statusLabel = if (diff >= 0L) {
                     "${MoneyFormatter.formatCents(diff, currencySymbol)} left of ${MoneyFormatter.formatWhole(budgetCents, currencySymbol)}"
@@ -346,7 +380,7 @@ private fun BudgetCapCard(
                 ) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(progress.coerceIn(0f, 1f))
+                            .fillMaxWidth(animatedProgress)
                             .height(5.dp)
                             .clip(CircleShape)
                             .background(accent),
