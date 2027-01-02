@@ -330,13 +330,26 @@ class CartmanViewModel(
 
     fun confirmManualEntry() {
         val current = local.value
+        if (!current.showManualSheet) return
+        val now = nowMs()
+        if (now - lastAddTimestampMs < ADD_DEBOUNCE_MS) return
         val cents = MoneyFormatter.parseManualInputToCents(current.manualInputRaw)
         if (cents == null) {
             _events.tryEmit(UiEvent.HapticReject)
             return
         }
+        lastAddTimestampMs = now
         val qty = current.manualQuantity.coerceAtLeast(1)
         val note = current.manualNote
+        local.update {
+            it.copy(
+                showManualSheet = false,
+                manualInputRaw = "",
+                manualQuantity = 1,
+                manualNote = "",
+                pendingQuantity = 1,
+            )
+        }
         viewModelScope.launch {
             val inserted = repository.addItem(
                 unitPriceCents = cents,
@@ -344,15 +357,6 @@ class CartmanViewModel(
                 note = note,
                 thumbnail = null,
             )
-            local.update {
-                it.copy(
-                    showManualSheet = false,
-                    manualInputRaw = "",
-                    manualQuantity = 1,
-                    manualNote = "",
-                    pendingQuantity = 1,
-                )
-            }
             _events.tryEmit(UiEvent.HapticConfirm)
             showToast(
                 ToastState.ItemAdded(
@@ -396,17 +400,26 @@ class CartmanViewModel(
     }
 
     fun finishActiveTrip() {
+        if (!local.value.showCartSheet) return
+        local.update { it.copy(showCartSheet = false, lockedPriceCents = null) }
         viewModelScope.launch {
             flushPendingDeletedThumb()
             repository.finishActiveTrip()
-            local.update { it.copy(showCartSheet = false) }
             _events.tryEmit(UiEvent.HapticConfirm)
             showToast(ToastState.Info("Trip saved to history"))
         }
     }
 
     fun openHistory() {
-        local.update { it.copy(showHistory = true, showCartSheet = false, showManualSheet = false) }
+        local.update {
+            it.copy(
+                showHistory = true,
+                showCartSheet = false,
+                showManualSheet = false,
+                lockedPriceCents = null,
+                isTorchOn = false,
+            )
+        }
     }
 
     fun closeHistory() {

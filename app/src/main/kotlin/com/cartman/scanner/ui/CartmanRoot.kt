@@ -145,6 +145,8 @@ fun CartmanRoot(viewModel: CartmanViewModel) {
                 runningTotalCents = state.runningTotalCents,
                 itemCount = state.activeItemCount,
                 currencySymbol = state.currencySymbol,
+                deletedToast = state.toast as? ToastState.ItemDeleted,
+                onUndoDelete = viewModel::undoToastAction,
                 onUpdateQuantity = viewModel::updateCartItemQuantity,
                 onRemoveItem = viewModel::removeCartItem,
                 onUpdateBudget = viewModel::updateBudgetCap,

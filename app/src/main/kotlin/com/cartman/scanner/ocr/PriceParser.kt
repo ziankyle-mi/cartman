@@ -25,6 +25,9 @@ object PriceParser {
     private val NOISE_WORD_REGEX = Regex(
         pattern = """(?i)\b(kg|mg|ml|oz|lb|lbs|pcs|pc|pack|packs|off|save|buy|free|exp|sku|each|per|promo|less|net|wt|vat|reg|was)\b|[%/]|\d+\s*[glGL]\b""",
     )
+    private val CURRENCY_NOISE_REGEX = Regex(
+        """(?i)\b(save|off|less|was|reg|per|each)\b|[%/]"""
+    )
     private val BARCODE_REGEX = Regex("""\d{6,}""")
     private val CURRENCY_PRICE_REGEX = Regex(
         """(?<![A-Za-z])(?:₱|Php\.?|PHP\.?|P(?=\s*\d)|[$€£])\s*(\d{1,3}(?:,\d{3})*|\d{1,6})(?:[.,](\d{2}))?(?!\d)"""
@@ -55,8 +58,8 @@ object PriceParser {
                 val frac = if (fracStr.isEmpty()) 0L else fracStr.toLongOrNull() ?: continue
                 val cents = whole * 100L + frac
                 if (cents in 1L..MoneyFormatter.MAX_PRICE_CENTS) {
-                    // Reject noisy promo lines like "SAVE ₱10" unless it's the dominant price
-                    if (hasLineNoise && Regex("(?i)\\b(save|off|less|was)\\b").containsMatchIn(rawLine)) continue
+                    // Reject unit prices (₱50.00 / 100g) and promo/strikethrough lines (SAVE ₱10, WAS ₱99)
+                    if (CURRENCY_NOISE_REGEX.containsMatchIn(rawLine)) continue
                     candidates += ParsedPrice(
                         cents = cents,
                         heightPx = line.heightPx,

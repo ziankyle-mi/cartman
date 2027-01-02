@@ -7,6 +7,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
@@ -23,6 +25,8 @@ class CartRepository(
         dao = dao,
         thumbsDir = File(context.applicationContext.filesDir, "thumbs"),
     )
+
+    private val activeTripMutex = Mutex()
 
     val activeTrip: Flow<TripEntity?> = dao.observeActiveTrip()
 
@@ -79,7 +83,9 @@ class CartRepository(
 
     suspend fun setItemQuantity(itemId: Long, quantity: Int) {
         if (quantity <= 0) {
+            val existing = dao.getItemById(itemId)
             dao.deleteItem(itemId)
+            deleteThumbnailFile(existing?.cropImagePath)
         } else {
             dao.updateItemQuantity(itemId, quantity)
         }
@@ -130,12 +136,12 @@ class CartRepository(
         }
     }
 
-    private suspend fun getOrCreateActiveTrip(): TripEntity {
+    private suspend fun getOrCreateActiveTrip(): TripEntity = activeTripMutex.withLock {
         val existing = dao.getActiveTrip()
-        if (existing != null) return existing
+        if (existing != null) return@withLock existing
         val created = TripEntity(title = defaultTripTitle())
         val id = dao.insertTrip(created)
-        return created.copy(id = id)
+        created.copy(id = id)
     }
 
     private suspend fun saveThumbnail(bitmap: Bitmap): String? = withContext(Dispatchers.IO) {

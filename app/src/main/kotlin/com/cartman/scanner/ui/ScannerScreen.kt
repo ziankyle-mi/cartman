@@ -1,6 +1,9 @@
 package com.cartman.scanner.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -16,6 +19,9 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.core.app.ActivityCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -136,6 +142,8 @@ fun ScannerScreen(
     onToastUndo: () -> Unit,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val activity = remember(context) { context.findActivity() }
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -144,6 +152,24 @@ fun ScannerScreen(
     }
     var permissionRequestedOnce by remember { mutableStateOf(false) }
     var focusTap by remember { mutableStateOf<FocusTapPoint?>(null) }
+
+    // Re-check camera permission when returning from App Settings
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasCameraPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA,
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val permanentlyDenied = permissionRequestedOnce && !hasCameraPermission &&
+        activity != null &&
+        !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -196,7 +222,7 @@ fun ScannerScreen(
             }
         } else {
             CameraPermissionFallback(
-                permanentlyDeniedHint = permissionRequestedOnce,
+                permanentlyDeniedHint = permanentlyDenied,
                 onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) },
                 onOpenSettings = {
                     val intent = Intent(
@@ -276,13 +302,18 @@ private fun CameraPreviewHost(
     val lifecycleOwner = LocalLifecycleOwner.current
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
     var boundCamera by remember { mutableStateOf<Camera?>(null) }
+    var cameraProviderRef by remember { mutableStateOf<ProcessCameraProvider?>(null) }
 
     LaunchedEffect(boundCamera, isTorchOn) {
         boundCamera?.cameraControl?.enableTorch(isTorchOn)
     }
 
     DisposableEffect(Unit) {
-        onDispose { analysisExecutor.shutdown() }
+        onDispose {
+            runCatching { cameraProviderRef?.unbindAll() }
+            boundCamera = null
+            analysisExecutor.shutdown()
+        }
     }
 
     AndroidView(
@@ -314,6 +345,7 @@ private fun CameraPreviewHost(
                 {
                     runCatching {
                         val cameraProvider = providerFuture.get()
+                        cameraProviderRef = cameraProvider
                         val preview = Preview.Builder().build().also {
                             it.surfaceProvider = previewView.surfaceProvider
                         }
@@ -1059,4 +1091,10 @@ private fun CameraPermissionFallback(
             }
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

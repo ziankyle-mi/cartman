@@ -56,6 +56,7 @@ import com.cartman.scanner.data.TripSummary
 import com.cartman.scanner.ui.theme.CartmanColors
 import com.cartman.scanner.ui.theme.JetBrainsMono
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -71,9 +72,19 @@ fun TripHistoryScreen(
     onDeleteTrip: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
-    val totalSpend = trips.sumOf { it.totalCents }
-    val totalItems = trips.sumOf { it.itemCount }
-    val avgSpend = if (trips.isNotEmpty()) totalSpend / trips.size else 0L
+    val nowCal = remember { Calendar.getInstance() }
+    val currentYear = nowCal.get(Calendar.YEAR)
+    val currentMonth = nowCal.get(Calendar.MONTH)
+    val monthlyTrips = remember(trips, currentYear, currentMonth) {
+        val cal = Calendar.getInstance()
+        trips.filter { trip ->
+            cal.timeInMillis = trip.createdAt
+            cal.get(Calendar.YEAR) == currentYear && cal.get(Calendar.MONTH) == currentMonth
+        }
+    }
+    val totalSpend = monthlyTrips.sumOf { it.totalCents }
+    val totalItems = monthlyTrips.sumOf { it.itemCount }
+    val avgSpend = if (monthlyTrips.isNotEmpty()) totalSpend / monthlyTrips.size else 0L
     val monthLabel = remember { SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(Date()) }
 
     Column(
@@ -175,7 +186,7 @@ fun TripHistoryScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    SummaryMetric(label = "Trips", value = trips.size.toString(), modifier = Modifier.weight(1f))
+                    SummaryMetric(label = "Trips", value = monthlyTrips.size.toString(), modifier = Modifier.weight(1f))
                     SummaryMetric(label = "Items", value = totalItems.toString(), modifier = Modifier.weight(1f))
                     SummaryMetric(
                         label = "Avg / trip",

@@ -39,6 +39,10 @@ class PriceParserTest {
             OcrLine("500ml", 80),
             OcrLine("20% OFF", 90),
             OcrLine("SAVE ₱15.00", 70),
+            OcrLine("₱50.00 / 100g", 75),
+            OcrLine("$1.20 per oz", 75),
+            OcrLine("WAS ₱120.00", 75),
+            OcrLine("REG ₱99.00", 75),
             OcrLine("12 pcs", 75),
         )
         assertNull(PriceParser.parseBestPrice(noiseOnly))

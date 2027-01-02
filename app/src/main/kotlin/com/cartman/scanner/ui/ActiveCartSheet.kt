@@ -1,8 +1,11 @@
 package com.cartman.scanner.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,6 +73,8 @@ fun ActiveCartSheet(
     runningTotalCents: Long,
     itemCount: Int,
     currencySymbol: String,
+    deletedToast: ToastState.ItemDeleted?,
+    onUndoDelete: () -> Unit,
     onUpdateQuantity: (CartItemEntity, Int) -> Unit,
     onRemoveItem: (CartItemEntity) -> Unit,
     onUpdateBudget: (Long?) -> Unit,
@@ -244,6 +249,44 @@ fun ActiveCartSheet(
                 )
             }
 
+            // Inline Undo banner so swipe-to-delete undo is reachable while the modal sheet is open
+            AnimatedVisibility(
+                visible = deletedToast != null,
+                enter = fadeIn(tween(160)),
+                exit = fadeOut(tween(140)),
+            ) {
+                deletedToast?.let { toast ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = CartmanColors.BgSurfaceAlt,
+                        border = BorderStroke(1.dp, CartmanColors.WhisperRimStrong),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 14.dp, end = 6.dp, top = 2.dp, bottom = 2.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Removed ${MoneyFormatter.formatCents(toast.item.unitPriceCents, currencySymbol)}",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                                color = CartmanColors.TextOnDark,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = onUndoDelete) {
+                                Text(
+                                    text = "Undo",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = CartmanColors.AccentTagYellow,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             // Sticky Finish CTA
             Button(
                 onClick = onFinishTrip,
@@ -401,12 +444,15 @@ private fun BudgetCapDialog(
     var input by remember {
         mutableStateOf(
             if (currentBudgetCents != null && currentBudgetCents > 0L) {
-                (currentBudgetCents / 100L).toString()
+                val whole = currentBudgetCents / 100L
+                val frac = currentBudgetCents % 100L
+                if (frac == 0L) whole.toString() else "$whole.${frac.toString().padStart(2, '0')}"
             } else {
                 ""
             }
         )
     }
+    val parsedBudget = MoneyFormatter.parseManualInputToCents(input)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = CartmanColors.BgSurface,
@@ -429,9 +475,13 @@ private fun BudgetCapDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(MoneyFormatter.parseManualInputToCents(input)) },
+                onClick = { onSave(parsedBudget) },
+                enabled = parsedBudget != null,
             ) {
-                Text("Save", color = CartmanColors.AccentTagYellow)
+                Text(
+                    text = "Save",
+                    color = if (parsedBudget != null) CartmanColors.AccentTagYellow else CartmanColors.TextOnDarkMuted,
+                )
             }
         },
         dismissButton = {
